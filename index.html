@@ -854,6 +854,7 @@ const state = {
   jacketType:'single', gateOpen:0, lpCount:1, lpLayout:'split', sleeve2X:0, record2X:.7, obiOn:true, obiWidth:3.2, insertOn:true, insertX:0,
   sceneMode:'package', sceneDisc:1,   // 'disc': the record alone, sceneDisc picks which on 2LP
   obiTemplate:'none', obiText:{}, obiFontArtist:'gothic-heavy', obiFontHeadline:'mincho', obiFontBody:'gothic', obiPalette:'white', obiColors:{},
+  obiTop:'auto', obiArtistCol:'left', obiTitlePlace:'same-column', obiHeadlinePlace:'column', obiFontLatin:'display',
   bg:'transparent', bgColor:'#e6e3dc', scale:2, view:'quarter',
   camZoom:1, camAz:0, camEl:0, camPanX:0, camPanY:0, outW:2400, outH:1600,   // used by the agent API / CLI
   animPreset:'turntable', animDuration:6, animFps:0, animDir:'left', animAngle:25, animAspect:'16:9', animSize:0,   // 0 = per-format default
@@ -1071,7 +1072,14 @@ function sampleObi(w,h){const c=canvas(w,h),g=c.getContext('2d'),{a,b}=obiLayout
 // A typeset obi in the manner of Japanese editions: the artist's name in katakana as the main mark, set
 // vertically, a headline and blurb in vertical columns read right to left, and horizontal small print at the
 // foot (tracks, a reversed spec badge, notes, catalogue number). Every word comes from obi.text.
-const OBI_TEMPLATES=['none','jp-artist-left'],OBI_TPL_WIDTH=5.2;
+// Each template is a preset of the obi.layout fields (and the Latin face); fields the spec writes win.
+const OBI_PRESETS={
+  'jp-artist-left':{obiTop:'auto',obiArtistCol:'left',obiTitlePlace:'same-column',obiHeadlinePlace:'column',obiFontLatin:'display'},
+  'jp-artist-right':{obiTop:'auto',obiArtistCol:'right',obiTitlePlace:'own-column',obiHeadlinePlace:'column',obiFontLatin:'display'},
+  'jp-headline-top':{obiTop:'auto',obiArtistCol:'center',obiTitlePlace:'own-column',obiHeadlinePlace:'top',obiFontLatin:'display'},
+  'jp-logo-top':{obiTop:'latin',obiArtistCol:'right',obiTitlePlace:'bottom',obiHeadlinePlace:'column',obiFontLatin:'serif'}};
+const OBI_TEMPLATES=['none',...Object.keys(OBI_PRESETS)],OBI_TPL_WIDTH=5.2;
+const OBI_LAYOUT_FIELDS={obiTop:'obi.layout.top',obiArtistCol:'obi.layout.artist',obiTitlePlace:'obi.layout.title',obiHeadlinePlace:'obi.layout.headline',obiFontLatin:'obi.font.latin'};
 // Artist faces, as [weight, family]. They mimic the cover's own lettering: heavy gothic, bold mincho, brush,
 // marker, outline or rounded.
 const OBI_FONTS={'gothic-heavy':['400','"Dela Gothic One"'],'mincho-heavy':['800','"Shippori Mincho B1"'],brush:['400','"Yuji Boku"'],
@@ -1156,19 +1164,26 @@ function obiPalette(){
 function drawObiTemplate(w,h){
   obiWarn=[];
   const c=canvas(w,h),g=c.getContext('2d'),{a,b}=obiLayout(),xa=w*a,xb=w*(a+b),k=h/(J.h*10),pal=obiPalette(),T=state.obiText;
-  const A=obiCss(obiFace('artist')),HD=obiCss(obiFace('headline')),RG=obiCss(obiFace('regular')),BD=obiCss(obiFace('bold')),LAT=px=>`800 ${px}px ${DISPLAY}`,LATS=px=>`500 ${px}px ${DISPLAY}`;
+  const A=obiCss(obiFace('artist')),HD=obiCss(obiFace('headline')),RG=obiCss(obiFace('regular')),BD=obiCss(obiFace('bold')),LATS=px=>`500 ${px}px ${DISPLAY}`;
+  const serif=state.obiFontLatin==='serif',LAT=serif?px=>`700 ${px}px ${SERIF}`:px=>`800 ${px}px ${DISPLAY}`;
   g.fillStyle=pal.bg;g.fillRect(0,0,w,h);
   const x0=xb+3*k,x1=w-3*k,W=x1-x0,cx=(x0+x1)/2,rule=y=>{g.save();g.globalAlpha=.5;g.fillStyle=pal.ink;g.fillRect(x0,y,W,Math.max(1,.25*k));g.restore()};
   const line=(s,css,px,y,color)=>{g.font=css(px);g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(s,cx,y)};
-  // Top band: the original-language name, or else the edition line.
-  let y=4.5*k,editionUsed=false;const lat=T.latin??{};
-  if(lat.artist||lat.title){
-    if(lat.artist){const px=lineFit(g,lat.artist,6.5*k,2.5*k,W,LAT,'obi.text.latin.artist',k);line(lat.artist,LAT,px,y+px*.55,pal.artist);y+=px*1.15}
-    if(lat.title){const px=lineFit(g,lat.title,3.4*k,2*k,W,LATS,'obi.text.latin.title',k);line(lat.title,LATS,px,y+px*.6,pal.ink);y+=px*1.3}
-  }else if(T.edition){const px=lineFit(g,T.edition,3*k,2*k,W,BD,'obi.text.edition',k);line(T.edition,BD,px,y+px*.6,pal.ink);y+=px*1.3;editionUsed=true}
+  // Top band: a chequered strip, the original-language name, the edition line, then a horizontal headline.
+  const lat=T.latin??{},hasLat=!!(lat.artist||lat.title);
+  const top=state.obiTop==='auto'?(hasLat?'latin':T.edition?'edition':'none'):state.obiTop;
+  let y=4.5*k,editionUsed=false;
+  if(top==='checker'){const n=Math.max(6,Math.round(W/(2.2*k))),sq=W/n;g.fillStyle=pal.ink;
+    for(let r=0;r<2;r++)for(let i=0;i<n;i++)if((i+r)%2===0)g.fillRect(x0+i*sq,y+r*sq,sq,sq);y+=2*sq+2*k}
+  if((top==='latin'||top==='checker')&&hasLat){
+    if(lat.artist){const px=lineFit(g,lat.artist,(serif?8:6.5)*k,2.5*k,W,LAT,'obi.text.latin.artist',k);line(lat.artist,LAT,px,y+px*.55,pal.artist);y+=px*1.15}
+    if(lat.title){const px=lineFit(g,lat.title,3.4*k,2*k,W,LATS,'obi.text.latin.title',k);line(lat.title,LATS,px,y+px*.6,pal.ink);y+=px*1.3}}
+  else if(top==='edition'&&T.edition){const px=lineFit(g,T.edition,3*k,2*k,W,BD,'obi.text.edition',k);line(T.edition,BD,px,y+px*.6,pal.ink);y+=px*1.3;editionUsed=true}
+  if(state.obiHeadlinePlace==='top'&&T.headline){y+=y>4.5*k?1*k:0;const px=lineFit(g,T.headline,4.6*k,2.6*k,W,HD,'obi.text.headline',k);line(T.headline,HD,px,y+px*.6,pal.artist);y+=px*1.35}
   if(y>4.5*k){y+=1.5*k;rule(y);y+=3*k}
   // Foot, laid out bottom up so the body takes whatever height is left.
   const small=2.8*k,rows=[];
+  if(state.obiTitlePlace==='bottom'&&T.title){const px=lineFit(g,T.title,5*k,2.6*k,W,A,'obi.text.title',k);rows.push({h:px*1.6,draw:y0=>line(T.title,A,px,y0+px*.75,pal.artist)})}
   if(T.edition&&!editionUsed)rows.push({h:small*1.5,draw:y0=>line(T.edition,BD,lineFit(g,T.edition,small,2*k,W,BD,'obi.text.edition',k),y0+small*.75,pal.ink)});
   if(T.tracks?.length){const px=small*.95;g.font=RG(px);const lines=[];let cur='';
     for(const t of T.tracks){const next=(cur?cur+' ':'')+'●'+t;if(cur&&g.measureText(next).width>W){lines.push(cur);cur='●'+t}else cur=next}
@@ -1182,26 +1197,33 @@ function drawObiTemplate(w,h){
   const footH=rows.reduce((s,r)=>s+r.h,0),footTop=h-4*k-footH;
   if(rows.length){let fy=footTop;for(const r of rows){r.draw(fy);fy+=r.h}rule(footTop-2.5*k)}
   const bodyTop=y,bodyH=(rows.length?footTop-5*k:h-4.5*k)-bodyTop;
-  // Body, right to left: headline, blurb columns, then the artist column at the left with the title under it.
-  const copy=T.copy??[],gap=1.6*k;
-  let hs=T.headline?6*k:0,cs=copy.length?4.5*k:0;
-  const rightW=()=>hs+copy.length*cs*1.3+(hs&&copy.length?cs:0);
-  // The artist keeps at least 38% of the width; the columns beside it narrow to make room.
-  if(rightW()>W*.62-gap){const f=(W*.62-gap)/rightW();hs*=f;cs*=f}
+  // Body: the artist column plus, as the layout puts them, a title column, a headline column and blurb columns.
+  const copy=T.copy??[],gap=1.6*k,headCol=state.obiHeadlinePlace==='column'&&!!T.headline,titleOwn=state.obiTitlePlace==='own-column'&&!!T.title,titleSame=state.obiTitlePlace==='same-column'&&!!T.title;
+  let hs=headCol?6*k:0,cs=copy.length?4.5*k:0,ts=titleOwn?7*k:0;
+  const others=()=>hs*1.25+ts*1.25+copy.length*cs*1.3,sep=()=>others()?gap:0;
   const artistCells=tateCells(T.artist||OBI_ARTIST_PLACEHOLDER),titleCells=T.title?tateCells(T.title):[],titleK=.55;
-  const unit=tateLength(g,artistCells,100,A)/100+(titleCells.length?.5+titleK*tateLength(g,titleCells,100,A)/100:0);
-  let as=Math.min(W-rightW()-(rightW()?gap:0),W*.62,bodyH/unit);
-  if(as<5*k)obiWarn.push(`obi.text.artist 加 obi.text.title 太长：艺人名只能排到 ${+(as/k).toFixed(1)} mm，建议删减标题或改成 obi.text.copy`);
-  g.fillStyle=pal.artist;const al=tateDraw(g,artistCells,x0+as/2,bodyTop,as,A);
-  if(titleCells.length)tateDraw(g,titleCells,x0+as/2,bodyTop+al+as*.5,as*titleK,A);
-  let rx=x1;
-  if(hs){const cells=tateCells(T.headline),px=tateFit(g,cells,hs,4*k,bodyH,HD,'obi.text.headline',k);g.fillStyle=pal.ink;tateDraw(g,cells,rx-hs/2,bodyTop,px,HD);rx-=hs+cs}
-  if(copy.length){const cells=copy.map(tateCells),px=Math.min(...cells.map((cl,i)=>tateFit(g,cl,cs,3*k,bodyH,RG,`obi.text.copy[${i}]`,k)));
-    g.fillStyle=pal.ink;cells.forEach((cl,i)=>tateDraw(g,cl,rx-cs*.65-i*cs*1.3,bodyTop,px,RG))}
+  const unit=tateLength(g,artistCells,100,A)/100+(titleSame?.5+titleK*tateLength(g,titleCells,100,A)/100:0);
+  // The artist first takes the size that fills the body (up to 62% of the width); the other columns narrow
+  // to make room, down to their smallest legible size, and only then does the artist give way.
+  let as=Math.min(W*.62,bodyH/unit);
+  if(others()>W-as-sep()){const floor=Math.max(cs?3*k/cs:0,hs?4*k/hs:0,ts?3.5*k/ts:0,.4),f=Math.max(floor,(W-as-sep())/others());hs*=f;cs*=f;ts*=f;as=Math.min(as,W-others()-sep())}
+  if(as<5*k)obiWarn.push(`obi.text.artist${titleSame?' 加 obi.text.title':''} 太长：艺人名只能排到 ${+(as/k).toFixed(1)} mm，建议删减${titleSame?'标题，或把 obi.layout.title 改成 own-column / bottom':'文字'}`);
+  // Columns right to left. The artist sits against its own edge (or the middle) and the spare width goes
+  // between it and the rest.
+  const cols=[],art={w:as,pitch:as+(others()?gap:0),draw:x=>{g.fillStyle=pal.artist;const al=tateDraw(g,artistCells,x,bodyTop,as,A);if(titleSame)tateDraw(g,titleCells,x,bodyTop+al+as*.5,as*titleK,A)}};
+  const head=headCol&&{w:hs,pitch:hs*1.25,draw:x=>{const px=tateFit(g,tateCells(T.headline),hs,4*k,bodyH,HD,'obi.text.headline',k);g.fillStyle=pal.ink;tateDraw(g,tateCells(T.headline),x,bodyTop,px,HD)}};
+  const title=titleOwn&&{w:ts,pitch:ts*1.25,draw:x=>{const px=tateFit(g,titleCells,Math.min(ts,as*.75),3.5*k,bodyH,A,'obi.text.title',k);g.fillStyle=pal.artist;tateDraw(g,titleCells,x,bodyTop,px,A)}};
+  const copyCells=copy.map(tateCells),cpx=copy.length?Math.min(...copyCells.map((cl,i)=>tateFit(g,cl,cs,3*k,bodyH,RG,`obi.text.copy[${i}]`,k))):0;
+  const blurb=copyCells.map(cl=>({w:cs,pitch:cs*1.3,draw:x=>{g.fillStyle=pal.ink;tateDraw(g,cl,x,bodyTop,cpx,RG)}}));
+  const side=state.obiArtistCol,slack=Math.max(0,W-as-(others()?gap:0)-others());
+  if(side==='left')cols.push(head,...blurb,title,{slack},art);
+  else if(side==='right')cols.push(art,title,head,{slack},...blurb);
+  else cols.push({slack:slack/2},head,title,art,...blurb);
+  let x=x1;for(const col of cols.filter(Boolean)){if('slack'in col){x-=col.slack;continue}col.draw(x-col.w/2);x-=col.pitch}
   // Spine: artist and title in one vertical line, catalogue number at the foot on its side.
   const sw=xb-xa,scx=(xa+xb)/2;
   if(sw>4){const cat=T.catalog?[{k:'run',s:T.catalog}]:[],cpx=Math.min(sw*.55,2.4*k),catLen=cat.length?tateLength(g,cat,cpx,LATS):0;
-    const sc=[...artistCells,{k:'gap',em:1},...titleCells],avail=h-9*k-(catLen?catLen+3*k:0);
+    const sc=[...artistCells,...(titleCells.length?[{k:'gap',em:1},...titleCells]:[])],avail=h-9*k-(catLen?catLen+3*k:0);
     const spx=Math.min(sw*.68,tateFit(g,sc,sw*.68,sw*.3,avail,BD,'Obi 书脊文字',k));
     g.fillStyle=pal.ink;tateDraw(g,sc,scx,4.5*k,spx,BD);
     if(catLen)tateDraw(g,cat,scx,h-4.5*k-catLen,cpx,LATS)}
@@ -2962,7 +2984,12 @@ const SPEC_FIELDS=[
   numF('insert.out','insertX',0,100,.01,'插页抽出比例（%）。插页在内袋后面，需要比内袋抽得多才看得到'),
   boolF('obi.on','obiOn','是否显示 Obi 侧标'),
   numF('obi.width','obiWidth',12,80,.1,'Obi 正面宽度（mm），背面同宽。用 obi.template 且没写宽度时为 52'),
-  enumF('obi.template','obiTemplate',OBI_TEMPLATES,'日式 Obi 排版模板。none 不用模板，Obi 用 images.obi（没给时用示例图）。jp-artist-left：顶部英文原名或版本说明；中间竖排，艺人片假名大字在左、标题接在下方，标语和文案在右；底部横排曲目、规格框、附注和编号。文字全部写在 obi.text，用模板时 images.obi 不生效'),
+  enumF('obi.template','obiTemplate',OBI_TEMPLATES,'日式 Obi 排版模板。none 不用模板，Obi 用 images.obi（没给时用示例图）。模板是 obi.layout 和 obi.font.latin 的一组预设，单独写的字段优先：jp-artist-left 艺人名在左、标题接在下方、标语和文案在右；jp-artist-right 艺人名在右、标题单独一列、文案靠左；jp-headline-top 标语横排在顶部、艺人名居中、标题在右、文案在左；jp-logo-top 顶部是衬线体英文原名（像封面 logo）、艺人名在右、标题横排在底部。都有顶部段（英文原名或版本说明）和底部横排小字（曲目、规格框、附注、编号）。文字全部写在 obi.text，用模板时 images.obi 不生效'),
+  enumF('obi.layout.top','obiTop',['auto','none','latin','edition','checker'],'顶部段：auto 有 obi.text.latin 时放英文原名，否则放版本说明；none 不放；latin 英文原名；edition 版本说明；checker 两行格子饰带，下面接英文原名。只在用模板时生效'),
+  enumF('obi.layout.artist','obiArtistCol',['left','center','right'],'艺人名那一列的位置：left 靠左，center 居中，right 靠右；其他列排在另一侧。只在用模板时生效'),
+  enumF('obi.layout.title','obiTitlePlace',['same-column','own-column','bottom'],'标题放法：same-column 接在艺人名同一列下方（字号为艺人名的 55%），own-column 单独竖排一列、挨着艺人名，bottom 横排放在底部段第一行。只在用模板时生效'),
+  enumF('obi.layout.headline','obiHeadlinePlace',['column','top'],'标语放法：column 竖排一列，top 横排放在顶部段最后一行。只在用模板时生效'),
+  enumF('obi.font.latin','obiFontLatin',['display','serif'],'顶部英文原名的字体：display 粗无衬线，serif 衬线（像封面 logo）。只在用模板时生效'),
   enumF('obi.font.artist','obiFontArtist',Object.keys(OBI_FONTS),'艺人片假名的字风，按封面原 logo 选：gothic-heavy 极粗黑体，mincho-heavy 粗明朝，brush 毛笔，marker 马克笔手写，outline 空心描边，rounded 粗圆体。只在用模板时生效'),
   enumF('obi.font.headline','obiFontHeadline',Object.keys(OBI_TEXT_FACES),'标语字体：mincho 明朝，gothic 黑体。只在用模板时生效'),
   enumF('obi.font.body','obiFontBody',Object.keys(OBI_TEXT_FACES),'文案、曲目、附注字体：gothic 黑体，mincho 明朝。只在用模板时生效'),
@@ -3047,7 +3074,7 @@ function specFromState(){
     else{const m=maskById(state['pattern'+sx]);if(m.palette.mode!=='accent'||m.fill)delete d.pattern.transparency;if(m.fill&&m.fill.type!=='none')delete d.transparency}}
   {const t=stickerTpl();if(t){delete s.sticker.shape;s.sticker.lines=tplLines(t,state.stickerLines)}else delete s.sticker.color}
   if(obiTpl()){s.obi.text=structuredClone(state.obiText);const u=Object.entries(OBI_COLOR_KEYS).filter(([,k])=>state.obiColors[k]);if(u.length)s.obi.color=Object.fromEntries(u.map(([key,k])=>[key,state.obiColors[k]]))}
-  else{delete s.obi.font;delete s.obi.palette}
+  else{delete s.obi.font;delete s.obi.palette;delete s.obi.layout}
   s.camera={view:state.view,zoom:state.camZoom,azimuth:state.camAz,elevation:state.camEl,panX:state.camPanX,panY:state.camPanY};
   s.output={background:state.bg==='transparent'?'transparent':state.bgColor,width:state.outW,height:state.outH};
   s.animation={preset:state.animPreset,duration:state.animDuration,direction:state.animDir,aspect:state.animAspect};
@@ -3160,7 +3187,8 @@ async function applySpec(spec){
     if(t&&has('images.sticker'))warnings.push(`用了 sticker.template=${t.id}，images.sticker 不会显示`);
     if(!t&&(has('sticker.lines')||has('sticker.color')))warnings.push('sticker.lines 和 sticker.color 只在 sticker.template 不为 none 时生效')}
   // Obi template: its own width unless the spec gives one; text and colours replace what was there.
-  if(has('obi.template')&&obiTpl()&&!has('obi.width'))state.obiWidth=OBI_TPL_WIDTH;
+  if(has('obi.template')&&obiTpl()){if(!has('obi.width'))state.obiWidth=OBI_TPL_WIDTH;
+    for(const[key,path]of Object.entries(OBI_LAYOUT_FIELDS))if(!has(path))state[key]=OBI_PRESETS[state.obiTemplate][key]}
   if(has('obi.text')){const t={},src=getPath(spec,'obi.text');
     for(const[key,max]of Object.entries(OBI_TEXT_LIMITS)){const v=getPath(src,key);if(v===undefined)continue;
       if(typeof v!=='string'){warnings.push(`obi.text.${key} 需要字符串，已忽略`);continue}
@@ -3178,7 +3206,7 @@ async function applySpec(spec){
     if(!state.obiText.artist)warnings.push(`obi.text.artist 没写，Obi 上显示占位「${OBI_ARTIST_PLACEHOLDER}」`);
     if(has('images.obi'))warnings.push(`用了 obi.template=${state.obiTemplate}，images.obi 不会显示`);
     if(state.numOn&&state.numPlace==='obi')warnings.push('number.place=obi 会压在 Obi 模板的底部小字上；建议改放 back / front，或用 number.y 移到空白处')}
-  else if(['obi.text','obi.color','obi.font','obi.palette'].some(has))warnings.push('obi.text、obi.color、obi.font、obi.palette 只在 obi.template 不为 none 时生效');
+  else if(['obi.text','obi.color','obi.font','obi.palette','obi.layout'].some(has))warnings.push('obi.text、obi.color、obi.font、obi.palette、obi.layout 只在 obi.template 不为 none 时生效');
   // A disc whose spec gives a colour keeps it when the panel later switches black -> colour.
   for(const i of[1,2])colorSet[i-1]=['color','pattern.color','pattern.color2','pattern.fromCover'].some(k=>has(`records.disc${i}.${k}`));
   // Older specs set disc 2's vinyl without the switch: writing its style fields means "set separately".
