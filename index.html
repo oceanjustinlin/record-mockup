@@ -261,6 +261,9 @@ input[type="color"]{width:34px;height:26px;padding:0;border:1px solid var(--line
 .tpl-fields:empty{display:none}
 .tpl-fields label{display:grid;gap:2px;font-size:12px;color:var(--muted)}
 .tpl-fields .field{width:100%;font-family:var(--font-body);color:var(--ink)}
+.tpl-fields textarea.field{resize:vertical;line-height:1.45}
+.obi-more>summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.obi-more[open]>summary{margin-bottom:8px}
 .tpl-sheet{width:min(1040px,100%);height:min(680px,100%);max-width:none;padding:0;gap:0;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
 .tpl-head{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line)}
 .tpl-head strong{font-family:var(--font-display);font-stretch:85%;font-size:16px;white-space:nowrap}
@@ -557,7 +560,65 @@ input[type="color"]{width:34px;height:26px;padding:0;border:1px solid var(--line
             <h2>Obi 侧标 <small>包住书脊一侧</small></h2>
             <label class="switch"><input type="checkbox" id="obi-on" checked>显示侧标</label>
             <div class="sub" id="obi-sub">
-              <div class="row" style="align-items:flex-start">
+              <div class="seg" id="obi-source" role="group" aria-label="侧标来源"><button data-v="template" aria-pressed="false">日式排版</button><button data-v="upload" aria-pressed="true">上传图片</button></div>
+              <div class="sub" id="obi-tpl-sub" hidden>
+                <div class="row"><label class="lbl" for="obi-template">版式</label>
+                  <select class="field select" id="obi-template">
+                    <option value="jp-artist-left">艺人名在左</option>
+                    <option value="jp-artist-right">艺人名在右</option>
+                    <option value="jp-headline-top">标语在顶部</option>
+                    <option value="jp-logo-top">英文 logo 在顶部</option>
+                  </select></div>
+                <div class="tpl-fields">
+                  <label>艺人名（片假名）<input class="field" data-obi="artist" maxlength="30"></label>
+                  <label>标题<input class="field" data-obi="title" maxlength="40"></label>
+                  <label>标语<input class="field" data-obi="headline" maxlength="40"></label>
+                  <label>文案（每行一列，最多 4 列）<textarea class="field" data-obi="copy" rows="3"></textarea></label>
+                </div>
+                <div class="row"><label class="lbl" for="obi-font-artist">艺人名字风</label>
+                  <select class="field select" id="obi-font-artist">
+                    <option value="gothic-heavy">极粗黑体</option>
+                    <option value="mincho-heavy">粗明朝</option>
+                    <option value="brush">毛笔</option>
+                    <option value="marker">马克笔手写</option>
+                    <option value="outline">空心描边</option>
+                    <option value="rounded">粗圆体</option>
+                  </select></div>
+                <div class="row"><span class="lbl">配色</span><div class="seg" id="obi-palette"><button data-v="white" aria-pressed="true">米白</button><button data-v="black" aria-pressed="false">黑</button><button data-v="cover" aria-pressed="false">取封面色</button></div></div>
+                <details class="obi-more">
+                  <summary>更多文字：英文原名、曲目、规格、编号</summary>
+                  <div class="tpl-fields">
+                    <label>英文艺人名<input class="field" data-obi="latin.artist" maxlength="40"></label>
+                    <label>英文标题<input class="field" data-obi="latin.title" maxlength="60"></label>
+                    <label>版本说明<input class="field" data-obi="edition" maxlength="40"></label>
+                    <label>曲目（每行一首）<textarea class="field" data-obi="tracks" rows="3"></textarea></label>
+                    <label>规格框<input class="field" data-obi="badge" maxlength="30"></label>
+                    <label>附注（每行一条）<textarea class="field" data-obi="notes" rows="2"></textarea></label>
+                    <label>编号<input class="field" data-obi="catalog" maxlength="24"></label>
+                  </div>
+                </details>
+                <details class="obi-more">
+                  <summary>版式细节：位置和字体</summary>
+                  <div class="sub">
+                    <div class="row"><label class="lbl" for="obi-top">顶部</label>
+                      <select class="field select" id="obi-top">
+                        <option value="auto">自动</option>
+                        <option value="none">不放</option>
+                        <option value="latin">英文原名</option>
+                        <option value="edition">版本说明</option>
+                        <option value="checker">格子饰带 + 英文原名</option>
+                      </select></div>
+                    <div class="row"><span class="lbl">艺人名位置</span><div class="seg" id="obi-artist-col"><button data-v="left" aria-pressed="true">左</button><button data-v="center" aria-pressed="false">中</button><button data-v="right" aria-pressed="false">右</button></div></div>
+                    <div class="row"><span class="lbl">标题</span><div class="seg" id="obi-title-place"><button data-v="same-column" aria-pressed="true">接在下方</button><button data-v="own-column" aria-pressed="false">单独一列</button><button data-v="bottom" aria-pressed="false">底部横排</button></div></div>
+                    <div class="row"><span class="lbl">标语</span><div class="seg" id="obi-headline-place"><button data-v="column" aria-pressed="true">竖排</button><button data-v="top" aria-pressed="false">顶部横排</button></div></div>
+                    <div class="row"><span class="lbl">英文原名字体</span><div class="seg" id="obi-font-latin"><button data-v="display" aria-pressed="true">无衬线</button><button data-v="serif" aria-pressed="false">衬线</button></div></div>
+                    <div class="row"><span class="lbl">标语字体</span><div class="seg" id="obi-font-headline"><button data-v="mincho" aria-pressed="true">明朝</button><button data-v="gothic" aria-pressed="false">黑体</button></div></div>
+                    <div class="row"><span class="lbl">正文字体</span><div class="seg" id="obi-font-body"><button data-v="gothic" aria-pressed="true">黑体</button><button data-v="mincho" aria-pressed="false">明朝</button></div></div>
+                  </div>
+                </details>
+                <p class="note">文字都由你填写，方括号里的是占位，要换成真实信息。竖排规则会自动处理。</p>
+              </div>
+              <div class="row" id="obi-upload-sub" style="align-items:flex-start">
                 <div class="tiles one" style="flex:0 0 31%"><label class="tile" data-slot="obi"><span class="thumb contain"><span class="tag">示例</span></span><input id="up-obi" type="file" accept="image/*" aria-label="上传侧标展开图">展开图</label></div>
                 <p class="note" style="flex:1">上传一张竖长条图，从左到右依次是：背面、书脊、正面。正面和背面宽度相同。</p>
               </div>
@@ -783,7 +844,11 @@ const EN={
   '背面':'Back','书脊':'Spine','上传内页左':'Upload inner left','上传内页右':'Upload inner right','内页左':'Inner left','内页右':'Inner right',
   '打开角度':'Open angle','打开后，塑封膜、贴纸和侧标会一起拆掉。':'Opening it removes the shrink wrap, sticker and obi.',
   '纸张工艺':'Paper finish','哑光':'Matte','缎面':'Satin','亮面':'Gloss',
-  'Obi 侧标':'Obi strip','包住书脊一侧':'Wraps the spine edge','显示侧标':'Show obi','上传侧标展开图':'Upload unfolded obi','展开图':'Unfolded',
+  'Obi 侧标':'Obi strip','包住书脊一侧':'Wraps the spine edge','显示侧标':'Show obi','侧标来源':'Obi source','日式排版':'Japanese typeset','版式':'Layout','艺人名在左':'Artist on the left','艺人名在右':'Artist on the right','标语在顶部':'Headline on top','英文 logo 在顶部':'Latin logo on top',
+  '艺人名（片假名）':'Artist (katakana)','标题':'Title','标语':'Headline','文案（每行一列，最多 4 列）':'Blurb (one column per line, up to 4)','艺人名字风':'Artist lettering','极粗黑体':'Heavy gothic','粗明朝':'Bold mincho','毛笔':'Brush','马克笔手写':'Marker','空心描边':'Outline','粗圆体':'Rounded',
+  '米白':'Off-white','黑':'Black','取封面色':'From cover','更多文字：英文原名、曲目、规格、编号':'More text: Latin name, tracks, spec, catalogue no.','英文艺人名':'Artist (Latin)','英文标题':'Title (Latin)','版本说明':'Edition line','曲目（每行一首）':'Tracks (one per line)','规格框':'Spec badge','附注（每行一条）':'Notes (one per line)','编号':'Catalogue no.',
+  '版式细节：位置和字体':'Layout details: placement and faces','顶部':'Top','自动':'Auto','不放':'None','英文原名':'Latin name','格子饰带 + 英文原名':'Chequered strip + Latin name','艺人名位置':'Artist column','左':'Left','中':'Centre','右':'Right','接在下方':'Under the artist','单独一列':'Own column','底部横排':'Across the foot','竖排':'Vertical','顶部横排':'Across the top',
+  '英文原名字体':'Latin face','无衬线':'Sans','衬线':'Serif','标语字体':'Headline face','明朝':'Mincho','黑体':'Gothic','正文字体':'Body face','文字都由你填写，方括号里的是占位，要换成真实信息。竖排规则会自动处理。':'You supply all the text; bracketed words are placeholders to replace. Vertical-writing rules are applied for you.','上传侧标展开图':'Upload unfolded obi','展开图':'Unfolded',
   '上传一张竖长条图，从左到右依次是：背面、书脊、正面。正面和背面宽度相同。':'Upload a tall strip laid out left to right as back, spine, front. Front and back are the same width.',
   '正面宽度':'Front width','限量编号':'Edition number','显示编号':'Show number','编号':'Number','当前编号':'Current number','限量总数':'Edition size',
   '前缀':'Prefix','格式':'Format','中文':'Chinese','字体':'Font','跟随工艺':'Match finish','无衬线 · Archivo':'Sans · Archivo','等宽 · Plex Mono':'Mono · Plex Mono',
@@ -2208,6 +2273,8 @@ async function setSlotImage(slot,img,thumbUrl,origin='user',src){
   if(slot==='sticker'){userSticker.img=img;stickerTexture()}
   else if(slot==='obi'){userObi.img=img;obiTexture()}
   else{const s=SLOTS[slot];setTex(slot,colorTex(fitImage(img,s.w,s.h,{rotateIfWide:s.rotateIfWide})),...s.mats());if(slot==='sleeve')sleeveMat.color.set('#ffffff')}
+  // A cover-coloured obi takes its colours from the new cover.
+  if(slot==='front'&&obiTpl()&&state.obiPalette==='cover')obiTexture();
   thumb(slot,thumbUrl);markFilled(slot);slotOrigin[slot]=origin;if(origin!=='fetched')delete assetLog[slot];
   if(origin==='fetched'){const el=document.querySelector(`[data-slot="${slot}"] .thumb`),t=document.createElement('span');t.className='tag lib';t.textContent=tr('曲库','Library');el.append(t)}
   saveSlot(slot,img,src)}
@@ -2673,7 +2740,7 @@ function syncUI(){
   $('out-note-sleeve').hidden=!state.sleeveOn;$('out-note-bare').hidden=state.sleeveOn;
   $('lp2-sub').hidden=state.lpCount!==2;$('vinyl-same').checked=state.vinylSame;$('vinyl2-own').hidden=state.vinylSame;$('gate-sub').hidden=!isGate();$('jacket-spec').textContent=specText();syncAnimPanel();syncExportSummary();
   for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===state.view);
-  syncPatterns();syncStickerPanel();syncDiscMode()}
+  syncPatterns();syncStickerPanel();syncObiPanel();syncDiscMode()}
 // Disc only: the switch, the 2LP disc picker, and the page-level attribute the CSS keys off.
 function syncDiscMode(){const on=discOnly();document.documentElement.toggleAttribute('data-disc-only',on);
   $('disc-only').checked=on;$('disc-only-note').hidden=!on;$('disc-show-row').hidden=!(on&&state.lpCount===2);
@@ -2872,6 +2939,36 @@ slider('tracks2','tracks2','count',queueVinyl);
 slider('gate-open','gateOpen','deg',()=>{pose();if(!userMoved)setView(state.view)});
 let obiTimer;
 slider('obi-width','obiWidth','mm',()=>{clearTimeout(obiTimer);obiTimer=setTimeout(()=>{if(obi.children.length)buildObi()},60)});
+// Obi panel: a typeset Japanese obi or an uploaded strip. Leaving the template for an upload keeps its
+// settings, so switching back restores them. The first switch fills bracketed placeholders.
+let obiSource=obiTpl()?'template':'upload',obiKept=null,obiRedraw;
+const OBI_DRAFT={artist:'［アーティスト名］',title:'［タイトル］',headline:'［キャッチコピー］',copy:['［紹介文］'],edition:'日本特別仕様限定盤',badge:'［カラー］・ヴァイナル',catalog:'［品番］'};
+// Redraw once typing pauses and the Japanese faces for the new text have loaded.
+function refreshObi(){clearTimeout(obiRedraw);obiRedraw=setTimeout(async()=>{await obiFontsReady();if(obiTpl())obiTexture()},150)}
+function syncObiPanel(){
+  if(obiTpl())obiSource='template';
+  for(const b of $('obi-source').children)b.setAttribute('aria-pressed',b.dataset.v===obiSource);
+  $('obi-tpl-sub').hidden=obiSource!=='template';$('obi-upload-sub').hidden=obiSource==='template';
+  if(obiTpl())$('obi-template').value=state.obiTemplate;
+  for(const el of document.querySelectorAll('[data-obi]')){if(el===document.activeElement)continue;const v=getPath(state.obiText,el.dataset.obi);el.value=Array.isArray(v)?v.join('\n'):v??''}}
+$('obi-source').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===obiSource)return;obiSource=b.dataset.v;
+  if(obiSource==='upload'&&obiTpl()){obiKept=state.obiTemplate;state.obiTemplate='none';buildObi()}
+  else if(obiSource==='template'&&!obiTpl()){state.obiTemplate=obiKept??'jp-artist-left';
+    if(!obiKept)Object.assign(state,OBI_PRESETS[state.obiTemplate]);
+    if(!Object.keys(state.obiText).length)state.obiText=structuredClone(OBI_DRAFT);
+    if(state.obiWidth===DEFAULT_STATE.obiWidth)state.obiWidth=OBI_TPL_WIDTH;
+    buildObi();refreshObi()}
+  syncUI()});
+$('obi-template').addEventListener('change',e=>{state.obiTemplate=e.target.value;Object.assign(state,OBI_PRESETS[state.obiTemplate]);syncUI();refreshObi()});
+for(const[id,key]of[['obi-font-artist','obiFontArtist'],['obi-top','obiTop']]){CONTROLS.push({kind:'select',id,key});$(id).addEventListener('change',e=>{state[key]=e.target.value;refreshObi()})}
+for(const[id,key]of[['obi-palette','obiPalette'],['obi-artist-col','obiArtistCol'],['obi-title-place','obiTitlePlace'],['obi-headline-place','obiHeadlinePlace'],['obi-font-latin','obiFontLatin'],['obi-font-headline','obiFontHeadline'],['obi-font-body','obiFontBody']])seg(id,key,refreshObi);
+for(const el of document.querySelectorAll('[data-obi]'))el.addEventListener('input',()=>{
+  const key=el.dataset.obi,list=OBI_TEXT_LISTS[key],T=state.obiText;
+  const v=list?el.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,list[0]).map(x=>x.slice(0,list[1])):el.value.slice(0,OBI_TEXT_LIMITS[key]);
+  if(v.length)setPath(T,key,v);else if(key.startsWith('latin.')){if(T.latin)delete T.latin[key.slice(6)]}else delete T[key];
+  refreshObi()});
+// An uploaded strip replaces the template.
+$('up-obi').addEventListener('change',()=>{if(obiTpl()){obiKept=state.obiTemplate;state.obiTemplate='none'}obiSource='upload';syncObiPanel()});
 // Numbering controls
 function setSlider(id,v){const el=$(id);el.value=v;el.dispatchEvent(new Event('input'))}
 for(const [id,key] of[['num-cur','numCur'],['num-total','numTotal'],['num-prefix','numPrefix']]){

@@ -141,7 +141,7 @@ node cli/record-mockup.mjs init -o output/spec.json
 
 Hype sticker 一般不用做图：用 `sticker.template` 选一个内置模板（可选值见 `schema`），`sticker.lines` 写每一行文字，`sticker.color` 选配色。模板里没有的样式，可以写一个 1024 × 1024 的 HTML 页面排版，再用 `node tools/typeset-sticker.mjs sticker.html` 截成 PNG，作为 `images.sticker`。
 
-日式 Obi 也可以直接排版：`obi.template` 从四种版式里选一种（`jp-artist-left`、`jp-artist-right`、`jp-headline-top`、`jp-logo-top`，都是 `obi.layout` 的预设），艺人片假名竖排成大字，标语和文案竖排成列，底部横排小字，竖排规则自动处理：长音和括号转 90°，小写假名和「、。」靠右上，两位数字縦中横。文字写在 `obi.text`，字风用 `obi.font.artist`，配色用 `obi.palette` / `obi.color`。
+日式 Obi 也可以直接排版：`obi.template` 从四种版式里选一种（`jp-artist-left`、`jp-artist-right`、`jp-headline-top`、`jp-logo-top`，都是 `obi.layout` 的预设），艺人片假名竖排成大字，标语和文案竖排成列，底部横排小字，竖排规则自动处理：长音和括号转 90°，小写假名和「、。」靠右上，两位数字縦中横。文字写在 `obi.text`，字风用 `obi.font.artist`，配色用 `obi.palette` / `obi.color`。网页工作台里，同样的设置在「包装 → Obi 侧标 → 日式排版」。
 
 这条链路不会生成真实发行的封面；生成的配套素材都会标注为示意设计。
 
