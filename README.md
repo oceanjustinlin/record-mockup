@@ -138,6 +138,8 @@ When only a front cover is available, [`AGENTS.md`](AGENTS.md) describes how an 
 
 Hype stickers rarely need artwork: `sticker.template` picks one of the built-in templates (`schema` lists them), `sticker.lines` sets each line of text and `sticker.color` the colours. For a sticker the templates don't cover, lay it out as a 1024 × 1024 HTML page and turn it into a PNG for `images.sticker` with `node tools/typeset-sticker.mjs sticker.html`.
 
+A Japanese-edition obi is typeset the same way: `obi.template: "jp-artist-left"` sets the katakana artist name as a large vertical mark, the headline and blurb in vertical columns and the small print across the foot, following vertical-writing rules (turned long-vowel marks and brackets, small kana and 、。 in the top right of their cell, two-digit tate-chu-yoko). The text goes in `obi.text`, the lettering style in `obi.font.artist` and the colours in `obi.palette` / `obi.color`.
+
 Record Mockup never generates a real release's front cover, and generated companion artwork is labelled as illustrative.
 
 ## Browser editor and network use
