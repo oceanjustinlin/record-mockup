@@ -54,6 +54,7 @@ cd cli && npm install
 | 抽出程度 | 显示内袋时：`records.discN.sleeveOut`（内袋出封套），`records.discN.recordOut`（唱片出内袋）；不显示内袋时只用 `recordOut`（唱片出封套，100 为完全抽出），`sleeveOut` 会被忽略并给出警告。`insert.out` 为插页 |
 | 塑封、贴纸、Obi | `wrap.*`、`sticker.*`、`obi.*`，图片为 `images.sticker` / `images.obi` |
 | 贴纸模板 | `sticker.template` 选模板库里的预设（可选值见 `schema`），`sticker.lines` 从上到下写每行文字（不写用默认，空字符串去掉该行），`sticker.color` 配色（`cover` 从封面取色）。用模板时形状由模板决定，`images.sticker` 和 `sticker.shape` 不生效。方括号里的默认文字是占位，要换成真实信息 |
+| 日式 Obi 排版 | `obi.template` 选版式：`jp-artist-left` 艺人名在左、标题接在下方；`jp-artist-right` 艺人名在右、标题单独一列；`jp-headline-top` 标语横排在顶部、艺人名居中；`jp-logo-top` 顶部衬线体英文原名、标题横排在底部。模板只是 `obi.layout.top` / `artist` / `title` / `headline` 和 `obi.font.latin` 的预设，单独写的字段优先（如 `obi.layout.top: "checker"` 加格子饰带）。竖排规则自动处理。文字全部写在 `obi.text`（`artist` 必填，另有 `title` / `headline` / `copy[]` / `latin.artist` / `latin.title` / `edition` / `tracks[]` / `badge` / `notes[]` / `catalog`），艺人名字风用 `obi.font.artist`（按封面 logo 选），配色用 `obi.palette`（`white` / `black` / `cover`），单独改色用 `obi.color.*`。没写 `obi.width` 时为 52 mm。用模板时 `images.obi` 不生效 |
 | 限量编号 | `number.current` / `total` / `format` / `place` / `finish` / `font`，自定义字体用 `number.fontFile` |
 | 构图 | `camera.view`：quarter / front / side，再用 `zoom`、`azimuth`、`elevation` 微调，用 `panX` / `panY`（mm）平移画面中心；拍背面用 `view: front` + `azimuth: 180` + `panX: -90`（7 寸用 `-53`） |
 | 输出 | `output.width` / `height`（px，最大 4096），`output.background`：`"transparent"` 或 `#rrggbb` |
@@ -71,6 +72,7 @@ cd cli && npm install
 - 背面编号的 `number.x` 以从背后看为准，向右为正。
 - 换 `pattern.id` 不会改底色：写了 `records.discN.color` 而没写 `pattern.color` 时，纹路色按底色推算；`color` 也没写时，用这款纹路的默认配色。要固定纹路色，就写上 `pattern.color`。
 - Obi 图是一张展开图，从左到右依次为背面、书脊、正面。
+- `obi.text` 的片假名和日文文案由用户提供。agent 自己转写的艺人名或标题，要在 `meta.assets.obi.notes` 里注明"示意转写，非官方"；警告里有"太长"时删减文字，不要靠缩小 Obi 宽度硬塞。
 - 视频不支持透明背景：`output.background` 为 transparent 时会改用纯色并给出警告，出视频时写明背景色。
 - `video` 的警告里有 `animation` 相关的（单开封套用 gatefold、自转时标签被挡住），说明这段动画看不出效果，先改场景再出片。
 - 转台会转到背面，没给 `images.back` 时出现的是示例图；没有背面素材就用 `animation.preset: "swing"`。

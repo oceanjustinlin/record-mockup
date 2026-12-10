@@ -261,6 +261,9 @@ input[type="color"]{width:34px;height:26px;padding:0;border:1px solid var(--line
 .tpl-fields:empty{display:none}
 .tpl-fields label{display:grid;gap:2px;font-size:12px;color:var(--muted)}
 .tpl-fields .field{width:100%;font-family:var(--font-body);color:var(--ink)}
+.tpl-fields textarea.field{resize:vertical;line-height:1.45}
+.obi-more>summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.obi-more[open]>summary{margin-bottom:8px}
 .tpl-sheet{width:min(1040px,100%);height:min(680px,100%);max-width:none;padding:0;gap:0;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
 .tpl-head{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line)}
 .tpl-head strong{font-family:var(--font-display);font-stretch:85%;font-size:16px;white-space:nowrap}
@@ -557,7 +560,65 @@ input[type="color"]{width:34px;height:26px;padding:0;border:1px solid var(--line
             <h2>Obi 侧标 <small>包住书脊一侧</small></h2>
             <label class="switch"><input type="checkbox" id="obi-on" checked>显示侧标</label>
             <div class="sub" id="obi-sub">
-              <div class="row" style="align-items:flex-start">
+              <div class="seg" id="obi-source" role="group" aria-label="侧标来源"><button data-v="template" aria-pressed="false">日式排版</button><button data-v="upload" aria-pressed="true">上传图片</button></div>
+              <div class="sub" id="obi-tpl-sub" hidden>
+                <div class="row"><label class="lbl" for="obi-template">版式</label>
+                  <select class="field select" id="obi-template">
+                    <option value="jp-artist-left">艺人名在左</option>
+                    <option value="jp-artist-right">艺人名在右</option>
+                    <option value="jp-headline-top">标语在顶部</option>
+                    <option value="jp-logo-top">英文 logo 在顶部</option>
+                  </select></div>
+                <div class="tpl-fields">
+                  <label>艺人名（片假名）<input class="field" data-obi="artist" maxlength="30"></label>
+                  <label>标题<input class="field" data-obi="title" maxlength="40"></label>
+                  <label>标语<input class="field" data-obi="headline" maxlength="40"></label>
+                  <label>文案（每行一列，最多 4 列）<textarea class="field" data-obi="copy" rows="3"></textarea></label>
+                </div>
+                <div class="row"><label class="lbl" for="obi-font-artist">艺人名字风</label>
+                  <select class="field select" id="obi-font-artist">
+                    <option value="gothic-heavy">极粗黑体</option>
+                    <option value="mincho-heavy">粗明朝</option>
+                    <option value="brush">毛笔</option>
+                    <option value="marker">马克笔手写</option>
+                    <option value="outline">空心描边</option>
+                    <option value="rounded">粗圆体</option>
+                  </select></div>
+                <div class="row"><span class="lbl">配色</span><div class="seg" id="obi-palette"><button data-v="white" aria-pressed="true">米白</button><button data-v="black" aria-pressed="false">黑</button><button data-v="cover" aria-pressed="false">取封面色</button></div></div>
+                <details class="obi-more">
+                  <summary>更多文字：英文原名、曲目、规格、编号</summary>
+                  <div class="tpl-fields">
+                    <label>英文艺人名<input class="field" data-obi="latin.artist" maxlength="40"></label>
+                    <label>英文标题<input class="field" data-obi="latin.title" maxlength="60"></label>
+                    <label>版本说明<input class="field" data-obi="edition" maxlength="40"></label>
+                    <label>曲目（每行一首）<textarea class="field" data-obi="tracks" rows="3"></textarea></label>
+                    <label>规格框<input class="field" data-obi="badge" maxlength="30"></label>
+                    <label>附注（每行一条）<textarea class="field" data-obi="notes" rows="2"></textarea></label>
+                    <label>编号<input class="field" data-obi="catalog" maxlength="24"></label>
+                  </div>
+                </details>
+                <details class="obi-more">
+                  <summary>版式细节：位置和字体</summary>
+                  <div class="sub">
+                    <div class="row"><label class="lbl" for="obi-top">顶部</label>
+                      <select class="field select" id="obi-top">
+                        <option value="auto">自动</option>
+                        <option value="none">不放</option>
+                        <option value="latin">英文原名</option>
+                        <option value="edition">版本说明</option>
+                        <option value="checker">格子饰带 + 英文原名</option>
+                      </select></div>
+                    <div class="row"><span class="lbl">艺人名位置</span><div class="seg" id="obi-artist-col"><button data-v="left" aria-pressed="true">左</button><button data-v="center" aria-pressed="false">中</button><button data-v="right" aria-pressed="false">右</button></div></div>
+                    <div class="row"><span class="lbl">标题</span><div class="seg" id="obi-title-place"><button data-v="same-column" aria-pressed="true">接在下方</button><button data-v="own-column" aria-pressed="false">单独一列</button><button data-v="bottom" aria-pressed="false">底部横排</button></div></div>
+                    <div class="row"><span class="lbl">标语</span><div class="seg" id="obi-headline-place"><button data-v="column" aria-pressed="true">竖排</button><button data-v="top" aria-pressed="false">顶部横排</button></div></div>
+                    <div class="row"><span class="lbl">英文原名字体</span><div class="seg" id="obi-font-latin"><button data-v="display" aria-pressed="true">无衬线</button><button data-v="serif" aria-pressed="false">衬线</button></div></div>
+                    <div class="row"><span class="lbl">标语字体</span><div class="seg" id="obi-font-headline"><button data-v="mincho" aria-pressed="true">明朝</button><button data-v="gothic" aria-pressed="false">黑体</button></div></div>
+                    <div class="row"><span class="lbl">正文字体</span><div class="seg" id="obi-font-body"><button data-v="gothic" aria-pressed="true">黑体</button><button data-v="mincho" aria-pressed="false">明朝</button></div></div>
+                  </div>
+                </details>
+                <p class="note">文字都由你填写，方括号里的是占位，要换成真实信息。竖排规则会自动处理。</p>
+              </div>
+              <div class="row" id="obi-upload-sub" style="align-items:flex-start">
                 <div class="tiles one" style="flex:0 0 31%"><label class="tile" data-slot="obi"><span class="thumb contain"><span class="tag">示例</span></span><input id="up-obi" type="file" accept="image/*" aria-label="上传侧标展开图">展开图</label></div>
                 <p class="note" style="flex:1">上传一张竖长条图，从左到右依次是：背面、书脊、正面。正面和背面宽度相同。</p>
               </div>
@@ -783,7 +844,11 @@ const EN={
   '背面':'Back','书脊':'Spine','上传内页左':'Upload inner left','上传内页右':'Upload inner right','内页左':'Inner left','内页右':'Inner right',
   '打开角度':'Open angle','打开后，塑封膜、贴纸和侧标会一起拆掉。':'Opening it removes the shrink wrap, sticker and obi.',
   '纸张工艺':'Paper finish','哑光':'Matte','缎面':'Satin','亮面':'Gloss',
-  'Obi 侧标':'Obi strip','包住书脊一侧':'Wraps the spine edge','显示侧标':'Show obi','上传侧标展开图':'Upload unfolded obi','展开图':'Unfolded',
+  'Obi 侧标':'Obi strip','包住书脊一侧':'Wraps the spine edge','显示侧标':'Show obi','侧标来源':'Obi source','日式排版':'Japanese typeset','版式':'Layout','艺人名在左':'Artist on the left','艺人名在右':'Artist on the right','标语在顶部':'Headline on top','英文 logo 在顶部':'Latin logo on top',
+  '艺人名（片假名）':'Artist (katakana)','标题':'Title','标语':'Headline','文案（每行一列，最多 4 列）':'Blurb (one column per line, up to 4)','艺人名字风':'Artist lettering','极粗黑体':'Heavy gothic','粗明朝':'Bold mincho','毛笔':'Brush','马克笔手写':'Marker','空心描边':'Outline','粗圆体':'Rounded',
+  '米白':'Off-white','黑':'Black','取封面色':'From cover','更多文字：英文原名、曲目、规格、编号':'More text: Latin name, tracks, spec, catalogue no.','英文艺人名':'Artist (Latin)','英文标题':'Title (Latin)','版本说明':'Edition line','曲目（每行一首）':'Tracks (one per line)','规格框':'Spec badge','附注（每行一条）':'Notes (one per line)','编号':'Catalogue no.',
+  '版式细节：位置和字体':'Layout details: placement and faces','顶部':'Top','自动':'Auto','不放':'None','英文原名':'Latin name','格子饰带 + 英文原名':'Chequered strip + Latin name','艺人名位置':'Artist column','左':'Left','中':'Centre','右':'Right','接在下方':'Under the artist','单独一列':'Own column','底部横排':'Across the foot','竖排':'Vertical','顶部横排':'Across the top',
+  '英文原名字体':'Latin face','无衬线':'Sans','衬线':'Serif','标语字体':'Headline face','明朝':'Mincho','黑体':'Gothic','正文字体':'Body face','文字都由你填写，方括号里的是占位，要换成真实信息。竖排规则会自动处理。':'You supply all the text; bracketed words are placeholders to replace. Vertical-writing rules are applied for you.','上传侧标展开图':'Upload unfolded obi','展开图':'Unfolded',
   '上传一张竖长条图，从左到右依次是：背面、书脊、正面。正面和背面宽度相同。':'Upload a tall strip laid out left to right as back, spine, front. Front and back are the same width.',
   '正面宽度':'Front width','限量编号':'Edition number','显示编号':'Show number','编号':'Number','当前编号':'Current number','限量总数':'Edition size',
   '前缀':'Prefix','格式':'Format','中文':'Chinese','字体':'Font','跟随工艺':'Match finish','无衬线 · Archivo':'Sans · Archivo','等宽 · Plex Mono':'Mono · Plex Mono',
@@ -853,6 +918,8 @@ const state = {
   format:'12in', centerHole:'small',
   jacketType:'single', gateOpen:0, lpCount:1, lpLayout:'split', sleeve2X:0, record2X:.7, obiOn:true, obiWidth:3.2, insertOn:true, insertX:0,
   sceneMode:'package', sceneDisc:1,   // 'disc': the record alone, sceneDisc picks which on 2LP
+  obiTemplate:'none', obiText:{}, obiFontArtist:'gothic-heavy', obiFontHeadline:'mincho', obiFontBody:'gothic', obiPalette:'white', obiColors:{},
+  obiTop:'auto', obiArtistCol:'left', obiTitlePlace:'same-column', obiHeadlinePlace:'column', obiFontLatin:'display',
   bg:'transparent', bgColor:'#e6e3dc', scale:2, view:'quarter',
   camZoom:1, camAz:0, camEl:0, camPanX:0, camPanY:0, outW:2400, outH:1600,   // used by the agent API / CLI
   animPreset:'turntable', animDuration:6, animFps:0, animDir:'left', animAngle:25, animAspect:'16:9', animSize:0,   // 0 = per-format default
@@ -1064,6 +1131,167 @@ function sampleObi(w,h){const c=canvas(w,h),g=c.getContext('2d'),{a,b}=obiLayout
   g.save();g.translate(xa+(xb-xa)/2,h*.06);g.rotate(Math.PI/2);g.fillStyle='#fff';g.font=`700 ${Math.max(8,(xb-xa)*.55)}px ${DISPLAY}`;g.textBaseline='middle';g.fillText('NIGHT PRESSING · GM-001',0,0);g.restore();
   g.fillStyle='#1a1e1b';vtext(g,tr('示例侧标','SAMPLE'),bw/2,h*.06,Math.min(bw*.22,h*.03));
   g.fillRect(bw*.25,h*.82,bw*.5,h*.1);g.fillStyle='#f5f2ea';for(let i=0;i<14;i++)g.fillRect(bw*.27,h*.825+i*h*.0068,bw*.46,h*(i%3?.0018:.003));
+  return c}
+
+// ---------- Japanese obi templates ----------
+// A typeset obi in the manner of Japanese editions: the artist's name in katakana as the main mark, set
+// vertically, a headline and blurb in vertical columns read right to left, and horizontal small print at the
+// foot (tracks, a reversed spec badge, notes, catalogue number). Every word comes from obi.text.
+// Each template is a preset of the obi.layout fields (and the Latin face); fields the spec writes win.
+const OBI_PRESETS={
+  'jp-artist-left':{obiTop:'auto',obiArtistCol:'left',obiTitlePlace:'same-column',obiHeadlinePlace:'column',obiFontLatin:'display'},
+  'jp-artist-right':{obiTop:'auto',obiArtistCol:'right',obiTitlePlace:'own-column',obiHeadlinePlace:'column',obiFontLatin:'display'},
+  'jp-headline-top':{obiTop:'auto',obiArtistCol:'center',obiTitlePlace:'own-column',obiHeadlinePlace:'top',obiFontLatin:'display'},
+  'jp-logo-top':{obiTop:'latin',obiArtistCol:'right',obiTitlePlace:'bottom',obiHeadlinePlace:'column',obiFontLatin:'serif'}};
+const OBI_TEMPLATES=['none',...Object.keys(OBI_PRESETS)],OBI_TPL_WIDTH=5.2;
+const OBI_LAYOUT_FIELDS={obiTop:'obi.layout.top',obiArtistCol:'obi.layout.artist',obiTitlePlace:'obi.layout.title',obiHeadlinePlace:'obi.layout.headline',obiFontLatin:'obi.font.latin'};
+// Artist faces, as [weight, family]. They mimic the cover's own lettering: heavy gothic, bold mincho, brush,
+// marker, outline or rounded.
+const OBI_FONTS={'gothic-heavy':['400','"Dela Gothic One"'],'mincho-heavy':['800','"Shippori Mincho B1"'],brush:['400','"Yuji Boku"'],
+  marker:['400','"Yusei Magic"'],outline:['400','"Rampart One"'],rounded:['900','"Zen Maru Gothic"']};
+const OBI_TEXT_FACES={gothic:{family:'"Noto Sans JP"',regular:'500',bold:'700'},mincho:{family:'"Noto Serif JP"',regular:'600',bold:'700'}};
+const JP_FALLBACK='"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif';
+// Japanese glyph forms (対, 訳, 盤 differ from the Chinese faces the page uses), fetched only when a template is on.
+const JP_FONTS_URL='https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@800&family=Yuji+Boku&family=Yusei+Magic&family=Rampart+One&family=Zen+Maru+Gothic:wght@900&family=Noto+Sans+JP:wght@500;700&family=Noto+Serif+JP:wght@600;700&display=swap';
+const OBI_TEXT_LIMITS={artist:30,title:40,headline:40,edition:40,badge:30,catalog:24,'latin.artist':40,'latin.title':60};
+const OBI_TEXT_LISTS={copy:[4,60],tracks:[24,40],notes:[6,40]};   // [max items, max length]
+const OBI_COLOR_KEYS={bg:'bg',artist:'artist',text:'ink',accent:'accent'};
+const OBI_ARTIST_PLACEHOLDER='［アーティスト名］';
+const obiTpl=()=>state.obiTemplate!=='none';
+let obiWarn=[];   // set while a template is drawn: columns that could not fit
+let jpCss=null;
+const loadJpCss=()=>jpCss??=new Promise(res=>{const l=document.createElement('link');l.rel='stylesheet';l.href=JP_FONTS_URL;l.onload=l.onerror=()=>res();document.head.append(l)});
+function obiFace(kind){
+  if(kind==='artist'){const[w,f]=OBI_FONTS[state.obiFontArtist]??OBI_FONTS['gothic-heavy'];return[w,f]}
+  const t=OBI_TEXT_FACES[kind==='headline'?state.obiFontHeadline:state.obiFontBody]??OBI_TEXT_FACES.gothic;
+  return[kind==='regular'?t.regular:t.bold,t.family]}
+const obiCss=f=>px=>`${f[0]} ${px}px ${f[1]},${JP_FALLBACK}`;
+// Load only the glyph subsets the text needs, for each face it is set in.
+async function obiFontsReady(){
+  if(!obiTpl())return;await loadJpCss();
+  const T=state.obiText,all=[T.artist,T.title,T.headline,...(T.copy??[]),T.edition,...(T.tracks??[]),T.badge,...(T.notes??[]),T.catalog,OBI_ARTIST_PLACEHOLDER,'●'].filter(Boolean).join('');
+  await Promise.all(['artist','headline','regular','bold'].map(k=>document.fonts?.load(obiCss(obiFace(k))(64),all).catch(()=>{})))}
+
+// Tategaki. Canvas only writes horizontally, so a column is set cell by cell: kana and kanji upright; the long
+// vowel mark, dashes and brackets turned 90°; small kana and 、。 moved to the top right of their cell; up to
+// two digits side by side in one cell (tate-chu-yoko); short capitals upright; other Latin runs on their side.
+const TATE_ROTATE=new Set('ー－—―‐〜～…‥（）()「」『』【】〈〉《》［］｛｝＜＞〔〕[]：；=→←');
+const TATE_SMALL=new Set('ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ');
+const TATE_PUNCT=new Set('、。，．');
+function tateCells(s){const cells=[];
+  for(const[t]of String(s).matchAll(/[A-Za-z0-9][A-Za-z0-9 .,'&!?\/+%#-]*[A-Za-z0-9.!?%]|[A-Za-z0-9]|[\s\S]/gu)){
+    if(/^[0-9]{1,2}$/.test(t))cells.push({k:'tcy',s:t});
+    else if(/^[A-Z]{1,3}$/.test(t)||t.length===1&&/[A-Za-z]/.test(t))for(const ch of t)cells.push({k:'up',s:ch});
+    else if(t.length>1)cells.push({k:'run',s:t});
+    else if(t===' ')cells.push({k:'gap',em:.5});
+    else if(t==='　')cells.push({k:'gap',em:1});
+    else if(TATE_ROTATE.has(t))cells.push({k:'rot',s:t});
+    else if(TATE_SMALL.has(t))cells.push({k:'up',s:t,dx:.1,dy:-.1});
+    else if(TATE_PUNCT.has(t))cells.push({k:'up',s:t,dx:.55,dy:-.55});
+    else cells.push({k:'up',s:t})}
+  return cells}
+function tateLength(g,cells,px,css){g.font=css(px);return cells.reduce((a,c)=>a+(c.k==='run'?g.measureText(c.s).width+px*.2:c.k==='gap'?c.em*px:px),0)}
+function tateDraw(g,cells,cx,top,px,css){
+  g.font=css(px);g.textAlign='center';g.textBaseline='middle';let y=top;
+  for(const c of cells){
+    if(c.k==='gap'){y+=c.em*px;continue}
+    if(c.k==='run'){const w=g.measureText(c.s).width;g.save();g.translate(cx,y+px*.1);g.rotate(Math.PI/2);g.textAlign='left';g.fillText(c.s,0,0);g.restore();g.textAlign='center';y+=w+px*.2;continue}
+    const my=y+px/2;
+    if(c.k==='rot'){g.save();g.translate(cx,my);g.rotate(Math.PI/2);g.fillText(c.s,0,0);g.restore()}
+    else if(c.k==='tcy'){const sx=Math.min(1,px*.92/g.measureText(c.s).width);g.save();g.translate(cx,my);g.scale(sx,1);g.fillText(c.s,0,0);g.restore()}
+    else g.fillText(c.s,cx+(c.dx??0)*px,my+(c.dy??0)*px);
+    y+=px}
+  return y-top}
+// The largest size up to want at which a column fits len (lengths scale with size). Below min it stays at
+// min, runs long, and is reported.
+function tateFit(g,cells,want,min,len,css,label,k){
+  const l=tateLength(g,cells,want,css);if(l<=len)return want;const p=want*len/l;if(p>=min)return p;
+  obiWarn.push(`${label} 太长：字号缩到下限 ${+(min/k).toFixed(1)} mm 仍超出 ${Math.round((tateLength(g,cells,min,css)-len)/k)} mm，请删减文字`);return min}
+function lineFit(g,s,want,min,width,css,label,k){
+  g.font=css(want);const w=g.measureText(s).width;if(w<=width)return want;const p=want*width/w;if(p>=min)return p;
+  obiWarn.push(`${label} 太长：字号缩到下限 ${+(min/k).toFixed(1)} mm 仍放不下一行，请删减文字`);return min}
+// WCAG contrast of two #rrggbb colours.
+function contrastRatio(a,b){const L=h=>{const v=[1,3,5].map(i=>{const c=parseInt(h.slice(i,i+2),16)/255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+  const[x,y]=[L(a),L(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)}
+// Ground and ink from obi.palette; the artist mark takes the cover's boldest colour where it stands out from
+// the ground. Colours written in obi.color win.
+function obiPalette(){
+  const fixed={white:{bg:'#f6f4ef',ink:'#1a1e1b'},black:{bg:'#151515',ink:'#f2efe8'}};
+  let cl=[];try{cl=coverClusters()}catch(e){}
+  let base=fixed[state.obiPalette]??fixed.white;
+  if(state.obiPalette==='cover'&&cl.length){const big=cl.reduce((a,c)=>c.share>a.share?c:a);base={bg:big.hex,ink:contrastRatio(big.hex,'#1a1e1b')>=contrastRatio(big.hex,'#f6f4ef')?'#1a1e1b':'#f6f4ef'}}
+  const chroma=c=>Math.hypot(c.lab[1],c.lab[2]),bold=cl.filter(c=>c.share>.03&&chroma(c)>.06&&contrastRatio(c.hex,base.bg)>=3).sort((p,q)=>chroma(q)*Math.sqrt(q.share)-chroma(p)*Math.sqrt(p.share))[0];
+  const p={bg:base.bg,ink:base.ink,artist:bold?.hex??base.ink};p.accent=p.artist;
+  const u=state.obiColors;for(const k of['bg','ink','artist','accent'])if(u[k])p[k]=u[k];
+  if(u.artist&&!u.accent)p.accent=p.artist;
+  return p}
+// Unfolded, left to right: back | spine | front. One canvas pixel row per 314/h mm.
+function drawObiTemplate(w,h){
+  obiWarn=[];
+  const c=canvas(w,h),g=c.getContext('2d'),{a,b}=obiLayout(),xa=w*a,xb=w*(a+b),k=h/(J.h*10),pal=obiPalette(),T=state.obiText;
+  const A=obiCss(obiFace('artist')),HD=obiCss(obiFace('headline')),RG=obiCss(obiFace('regular')),BD=obiCss(obiFace('bold')),LATS=px=>`500 ${px}px ${DISPLAY}`;
+  const serif=state.obiFontLatin==='serif',LAT=serif?px=>`700 ${px}px ${SERIF}`:px=>`800 ${px}px ${DISPLAY}`;
+  g.fillStyle=pal.bg;g.fillRect(0,0,w,h);
+  const x0=xb+3*k,x1=w-3*k,W=x1-x0,cx=(x0+x1)/2,rule=y=>{g.save();g.globalAlpha=.5;g.fillStyle=pal.ink;g.fillRect(x0,y,W,Math.max(1,.25*k));g.restore()};
+  const line=(s,css,px,y,color)=>{g.font=css(px);g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(s,cx,y)};
+  // Top band: a chequered strip, the original-language name, the edition line, then a horizontal headline.
+  const lat=T.latin??{},hasLat=!!(lat.artist||lat.title);
+  const top=state.obiTop==='auto'?(hasLat?'latin':T.edition?'edition':'none'):state.obiTop;
+  let y=4.5*k,editionUsed=false;
+  if(top==='checker'){const n=Math.max(6,Math.round(W/(2.2*k))),sq=W/n;g.fillStyle=pal.ink;
+    for(let r=0;r<2;r++)for(let i=0;i<n;i++)if((i+r)%2===0)g.fillRect(x0+i*sq,y+r*sq,sq,sq);y+=2*sq+2*k}
+  if((top==='latin'||top==='checker')&&hasLat){
+    if(lat.artist){const px=lineFit(g,lat.artist,(serif?8:6.5)*k,2.5*k,W,LAT,'obi.text.latin.artist',k);line(lat.artist,LAT,px,y+px*.55,pal.artist);y+=px*1.15}
+    if(lat.title){const px=lineFit(g,lat.title,3.4*k,2*k,W,LATS,'obi.text.latin.title',k);line(lat.title,LATS,px,y+px*.6,pal.ink);y+=px*1.3}}
+  else if(top==='edition'&&T.edition){const px=lineFit(g,T.edition,3*k,2*k,W,BD,'obi.text.edition',k);line(T.edition,BD,px,y+px*.6,pal.ink);y+=px*1.3;editionUsed=true}
+  if(state.obiHeadlinePlace==='top'&&T.headline){y+=y>4.5*k?1*k:0;const px=lineFit(g,T.headline,4.6*k,2.6*k,W,HD,'obi.text.headline',k);line(T.headline,HD,px,y+px*.6,pal.artist);y+=px*1.35}
+  if(y>4.5*k){y+=1.5*k;rule(y);y+=3*k}
+  // Foot, laid out bottom up so the body takes whatever height is left.
+  const small=2.8*k,rows=[];
+  if(state.obiTitlePlace==='bottom'&&T.title){const px=lineFit(g,T.title,5*k,2.6*k,W,A,'obi.text.title',k);rows.push({h:px*1.6,draw:y0=>line(T.title,A,px,y0+px*.75,pal.artist)})}
+  if(T.edition&&!editionUsed)rows.push({h:small*1.5,draw:y0=>line(T.edition,BD,lineFit(g,T.edition,small,2*k,W,BD,'obi.text.edition',k),y0+small*.75,pal.ink)});
+  if(T.tracks?.length){const px=small*.95;g.font=RG(px);const lines=[];let cur='';
+    for(const t of T.tracks){const next=(cur?cur+' ':'')+'●'+t;if(cur&&g.measureText(next).width>W){lines.push(cur);cur='●'+t}else cur=next}
+    if(cur)lines.push(cur);
+    for(const l of lines)rows.push({h:px*1.45,draw:y0=>line(l,RG,lineFit(g,l,px,1.8*k,W,RG,'obi.text.tracks 的一行',k),y0+px*.72,pal.ink)})}
+  if(T.badge){const px=lineFit(g,T.badge,small*1.05,2*k,W-2*k,BD,'obi.text.badge',k),bh=px*1.75;
+    const ink=contrastRatio(pal.accent,pal.bg)>=contrastRatio(pal.accent,pal.ink)?pal.bg:pal.ink;
+    rows.push({h:bh+small*.6,draw:y0=>{g.font=BD(px);const bw=Math.min(W,g.measureText(T.badge).width+3*k);g.fillStyle=pal.accent;g.fillRect(cx-bw/2,y0+small*.3,bw,bh);line(T.badge,BD,px,y0+small*.3+bh/2,ink)}})}
+  for(const[i,n]of(T.notes??[]).entries())rows.push({h:small*1.45,draw:y0=>line(n,RG,lineFit(g,n,small,1.8*k,W,RG,`obi.text.notes[${i}]`,k),y0+small*.72,pal.ink)});
+  if(T.catalog)rows.push({h:small*1.5,draw:y0=>line(T.catalog,LATS,lineFit(g,T.catalog,small*.85,1.6*k,W,LATS,'obi.text.catalog',k),y0+small*.85,pal.ink)});
+  const footH=rows.reduce((s,r)=>s+r.h,0),footTop=h-4*k-footH;
+  if(rows.length){let fy=footTop;for(const r of rows){r.draw(fy);fy+=r.h}rule(footTop-2.5*k)}
+  const bodyTop=y,bodyH=(rows.length?footTop-5*k:h-4.5*k)-bodyTop;
+  // Body: the artist column plus, as the layout puts them, a title column, a headline column and blurb columns.
+  const copy=T.copy??[],gap=1.6*k,headCol=state.obiHeadlinePlace==='column'&&!!T.headline,titleOwn=state.obiTitlePlace==='own-column'&&!!T.title,titleSame=state.obiTitlePlace==='same-column'&&!!T.title;
+  let hs=headCol?6*k:0,cs=copy.length?4.5*k:0,ts=titleOwn?7*k:0;
+  const others=()=>hs*1.25+ts*1.25+copy.length*cs*1.3,sep=()=>others()?gap:0;
+  const artistCells=tateCells(T.artist||OBI_ARTIST_PLACEHOLDER),titleCells=T.title?tateCells(T.title):[],titleK=.55;
+  const unit=tateLength(g,artistCells,100,A)/100+(titleSame?.5+titleK*tateLength(g,titleCells,100,A)/100:0);
+  // The artist first takes the size that fills the body (up to 62% of the width); the other columns narrow
+  // to make room, down to their smallest legible size, and only then does the artist give way.
+  let as=Math.min(W*.62,bodyH/unit);
+  if(others()>W-as-sep()){const floor=Math.max(cs?3*k/cs:0,hs?4*k/hs:0,ts?3.5*k/ts:0,.4),f=Math.max(floor,(W-as-sep())/others());hs*=f;cs*=f;ts*=f;as=Math.min(as,W-others()-sep())}
+  if(as<5*k)obiWarn.push(`obi.text.artist${titleSame?' 加 obi.text.title':''} 太长：艺人名只能排到 ${+(as/k).toFixed(1)} mm，建议删减${titleSame?'标题，或把 obi.layout.title 改成 own-column / bottom':'文字'}`);
+  // Columns right to left. The artist sits against its own edge (or the middle) and the spare width goes
+  // between it and the rest.
+  const cols=[],art={w:as,pitch:as+(others()?gap:0),draw:x=>{g.fillStyle=pal.artist;const al=tateDraw(g,artistCells,x,bodyTop,as,A);if(titleSame)tateDraw(g,titleCells,x,bodyTop+al+as*.5,as*titleK,A)}};
+  const head=headCol&&{w:hs,pitch:hs*1.25,draw:x=>{const px=tateFit(g,tateCells(T.headline),hs,4*k,bodyH,HD,'obi.text.headline',k);g.fillStyle=pal.ink;tateDraw(g,tateCells(T.headline),x,bodyTop,px,HD)}};
+  const title=titleOwn&&{w:ts,pitch:ts*1.25,draw:x=>{const px=tateFit(g,titleCells,Math.min(ts,as*.75),3.5*k,bodyH,A,'obi.text.title',k);g.fillStyle=pal.artist;tateDraw(g,titleCells,x,bodyTop,px,A)}};
+  const copyCells=copy.map(tateCells),cpx=copy.length?Math.min(...copyCells.map((cl,i)=>tateFit(g,cl,cs,3*k,bodyH,RG,`obi.text.copy[${i}]`,k))):0;
+  const blurb=copyCells.map(cl=>({w:cs,pitch:cs*1.3,draw:x=>{g.fillStyle=pal.ink;tateDraw(g,cl,x,bodyTop,cpx,RG)}}));
+  const side=state.obiArtistCol,slack=Math.max(0,W-as-(others()?gap:0)-others());
+  if(side==='left')cols.push(head,...blurb,title,{slack},art);
+  else if(side==='right')cols.push(art,title,head,{slack},...blurb);
+  else cols.push({slack:slack/2},head,title,art,...blurb);
+  let x=x1;for(const col of cols.filter(Boolean)){if('slack'in col){x-=col.slack;continue}col.draw(x-col.w/2);x-=col.pitch}
+  // Spine: artist and title in one vertical line, catalogue number at the foot on its side.
+  const sw=xb-xa,scx=(xa+xb)/2;
+  if(sw>4){const cat=T.catalog?[{k:'run',s:T.catalog}]:[],cpx=Math.min(sw*.55,2.4*k),catLen=cat.length?tateLength(g,cat,cpx,LATS):0;
+    const sc=[...artistCells,...(titleCells.length?[{k:'gap',em:1},...titleCells]:[])],avail=h-9*k-(catLen?catLen+3*k:0);
+    const spx=Math.min(sw*.68,tateFit(g,sc,sw*.68,sw*.3,avail,BD,'Obi 书脊文字',k));
+    g.fillStyle=pal.ink;tateDraw(g,sc,scx,4.5*k,spx,BD);
+    if(catLen)tateDraw(g,cat,scx,h-4.5*k-catLen,cpx,LATS)}
   return c}
 
 // Fit a user image into a slot canvas with uniform scale (cover), never stretching.
@@ -1746,7 +1974,8 @@ function buildObi(){
   const back=mesh(strip(F,0,a),obiMat);back.rotation.y=Math.PI;back.position.set(-J.w/2+F/2,0,bz);
   obi.add(front,spine,back);obiTexture();placeNumber();
 }
-function obiTexture(){const {total}=obiLayout(),h=2048,w=Math.max(64,Math.round(h*total/J.h)),c=userObi.img?fitImage(userObi.img,w,h):sampleObi(w,h);setTex('obi',colorTex(c),obiMat);if(!userObi.img)thumb('obi',c.toDataURL('image/jpeg',.6))}
+// A template is typeset at twice the resolution so its small print stays legible.
+function obiTexture(){const {total}=obiLayout(),t=obiTpl(),h=t?4096:2048,w=Math.max(64,Math.round(h*total/J.h)),c=t?drawObiTemplate(w,h):userObi.img?fitImage(userObi.img,w,h):sampleObi(w,h);setTex('obi',colorTex(c),obiMat);if(t||!userObi.img)thumb('obi',c.toDataURL('image/jpeg',.6))}
 
 // Inner sleeve: two paper faces with the centre hole that shows the label.
 // Clears a group's meshes so applyFormat() can build it again at the new size.
@@ -2044,6 +2273,8 @@ async function setSlotImage(slot,img,thumbUrl,origin='user',src){
   if(slot==='sticker'){userSticker.img=img;stickerTexture()}
   else if(slot==='obi'){userObi.img=img;obiTexture()}
   else{const s=SLOTS[slot];setTex(slot,colorTex(fitImage(img,s.w,s.h,{rotateIfWide:s.rotateIfWide})),...s.mats());if(slot==='sleeve')sleeveMat.color.set('#ffffff')}
+  // A cover-coloured obi takes its colours from the new cover.
+  if(slot==='front'&&obiTpl()&&state.obiPalette==='cover')obiTexture();
   thumb(slot,thumbUrl);markFilled(slot);slotOrigin[slot]=origin;if(origin!=='fetched')delete assetLog[slot];
   if(origin==='fetched'){const el=document.querySelector(`[data-slot="${slot}"] .thumb`),t=document.createElement('span');t.className='tag lib';t.textContent=tr('曲库','Library');el.append(t)}
   saveSlot(slot,img,src)}
@@ -2509,7 +2740,7 @@ function syncUI(){
   $('out-note-sleeve').hidden=!state.sleeveOn;$('out-note-bare').hidden=state.sleeveOn;
   $('lp2-sub').hidden=state.lpCount!==2;$('vinyl-same').checked=state.vinylSame;$('vinyl2-own').hidden=state.vinylSame;$('gate-sub').hidden=!isGate();$('jacket-spec').textContent=specText();syncAnimPanel();syncExportSummary();
   for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===state.view);
-  syncPatterns();syncStickerPanel();syncDiscMode()}
+  syncPatterns();syncStickerPanel();syncObiPanel();syncDiscMode()}
 // Disc only: the switch, the 2LP disc picker, and the page-level attribute the CSS keys off.
 function syncDiscMode(){const on=discOnly();document.documentElement.toggleAttribute('data-disc-only',on);
   $('disc-only').checked=on;$('disc-only-note').hidden=!on;$('disc-show-row').hidden=!(on&&state.lpCount===2);
@@ -2708,6 +2939,36 @@ slider('tracks2','tracks2','count',queueVinyl);
 slider('gate-open','gateOpen','deg',()=>{pose();if(!userMoved)setView(state.view)});
 let obiTimer;
 slider('obi-width','obiWidth','mm',()=>{clearTimeout(obiTimer);obiTimer=setTimeout(()=>{if(obi.children.length)buildObi()},60)});
+// Obi panel: a typeset Japanese obi or an uploaded strip. Leaving the template for an upload keeps its
+// settings, so switching back restores them. The first switch fills bracketed placeholders.
+let obiSource=obiTpl()?'template':'upload',obiKept=null,obiRedraw;
+const OBI_DRAFT={artist:'［アーティスト名］',title:'［タイトル］',headline:'［キャッチコピー］',copy:['［紹介文］'],edition:'日本特別仕様限定盤',badge:'［カラー］・ヴァイナル',catalog:'［品番］'};
+// Redraw once typing pauses and the Japanese faces for the new text have loaded.
+function refreshObi(){clearTimeout(obiRedraw);obiRedraw=setTimeout(async()=>{await obiFontsReady();if(obiTpl())obiTexture()},150)}
+function syncObiPanel(){
+  if(obiTpl())obiSource='template';
+  for(const b of $('obi-source').children)b.setAttribute('aria-pressed',b.dataset.v===obiSource);
+  $('obi-tpl-sub').hidden=obiSource!=='template';$('obi-upload-sub').hidden=obiSource==='template';
+  if(obiTpl())$('obi-template').value=state.obiTemplate;
+  for(const el of document.querySelectorAll('[data-obi]')){if(el===document.activeElement)continue;const v=getPath(state.obiText,el.dataset.obi);el.value=Array.isArray(v)?v.join('\n'):v??''}}
+$('obi-source').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===obiSource)return;obiSource=b.dataset.v;
+  if(obiSource==='upload'&&obiTpl()){obiKept=state.obiTemplate;state.obiTemplate='none';buildObi()}
+  else if(obiSource==='template'&&!obiTpl()){state.obiTemplate=obiKept??'jp-artist-left';
+    if(!obiKept)Object.assign(state,OBI_PRESETS[state.obiTemplate]);
+    if(!Object.keys(state.obiText).length)state.obiText=structuredClone(OBI_DRAFT);
+    if(state.obiWidth===DEFAULT_STATE.obiWidth)state.obiWidth=OBI_TPL_WIDTH;
+    buildObi();refreshObi()}
+  syncUI()});
+$('obi-template').addEventListener('change',e=>{state.obiTemplate=e.target.value;Object.assign(state,OBI_PRESETS[state.obiTemplate]);syncUI();refreshObi()});
+for(const[id,key]of[['obi-font-artist','obiFontArtist'],['obi-top','obiTop']]){CONTROLS.push({kind:'select',id,key});$(id).addEventListener('change',e=>{state[key]=e.target.value;refreshObi()})}
+for(const[id,key]of[['obi-palette','obiPalette'],['obi-artist-col','obiArtistCol'],['obi-title-place','obiTitlePlace'],['obi-headline-place','obiHeadlinePlace'],['obi-font-latin','obiFontLatin'],['obi-font-headline','obiFontHeadline'],['obi-font-body','obiFontBody']])seg(id,key,refreshObi);
+for(const el of document.querySelectorAll('[data-obi]'))el.addEventListener('input',()=>{
+  const key=el.dataset.obi,list=OBI_TEXT_LISTS[key],T=state.obiText;
+  const v=list?el.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,list[0]).map(x=>x.slice(0,list[1])):el.value.slice(0,OBI_TEXT_LIMITS[key]);
+  if(v.length)setPath(T,key,v);else if(key.startsWith('latin.')){if(T.latin)delete T.latin[key.slice(6)]}else delete T[key];
+  refreshObi()});
+// An uploaded strip replaces the template.
+$('up-obi').addEventListener('change',()=>{if(obiTpl()){obiKept=state.obiTemplate;state.obiTemplate='none'}obiSource='upload';syncObiPanel()});
 // Numbering controls
 function setSlider(id,v){const el=$(id);el.value=v;el.dispatchEvent(new Event('input'))}
 for(const [id,key] of[['num-cur','numCur'],['num-total','numTotal'],['num-prefix','numPrefix']]){
@@ -2819,7 +3080,17 @@ const SPEC_FIELDS=[
   boolF('insert.on','insertOn','是否放入双面插页'),
   numF('insert.out','insertX',0,100,.01,'插页抽出比例（%）。插页在内袋后面，需要比内袋抽得多才看得到'),
   boolF('obi.on','obiOn','是否显示 Obi 侧标'),
-  numF('obi.width','obiWidth',12,80,.1,'Obi 正面宽度（mm），背面同宽'),
+  numF('obi.width','obiWidth',12,80,.1,'Obi 正面宽度（mm），背面同宽。用 obi.template 且没写宽度时为 52'),
+  enumF('obi.template','obiTemplate',OBI_TEMPLATES,'日式 Obi 排版模板。none 不用模板，Obi 用 images.obi（没给时用示例图）。模板是 obi.layout 和 obi.font.latin 的一组预设，单独写的字段优先：jp-artist-left 艺人名在左、标题接在下方、标语和文案在右；jp-artist-right 艺人名在右、标题单独一列、文案靠左；jp-headline-top 标语横排在顶部、艺人名居中、标题在右、文案在左；jp-logo-top 顶部是衬线体英文原名（像封面 logo）、艺人名在右、标题横排在底部。都有顶部段（英文原名或版本说明）和底部横排小字（曲目、规格框、附注、编号）。文字全部写在 obi.text，用模板时 images.obi 不生效'),
+  enumF('obi.layout.top','obiTop',['auto','none','latin','edition','checker'],'顶部段：auto 有 obi.text.latin 时放英文原名，否则放版本说明；none 不放；latin 英文原名；edition 版本说明；checker 两行格子饰带，下面接英文原名。只在用模板时生效'),
+  enumF('obi.layout.artist','obiArtistCol',['left','center','right'],'艺人名那一列的位置：left 靠左，center 居中，right 靠右；其他列排在另一侧。只在用模板时生效'),
+  enumF('obi.layout.title','obiTitlePlace',['same-column','own-column','bottom'],'标题放法：same-column 接在艺人名同一列下方（字号为艺人名的 55%），own-column 单独竖排一列、挨着艺人名，bottom 横排放在底部段第一行。只在用模板时生效'),
+  enumF('obi.layout.headline','obiHeadlinePlace',['column','top'],'标语放法：column 竖排一列，top 横排放在顶部段最后一行。只在用模板时生效'),
+  enumF('obi.font.latin','obiFontLatin',['display','serif'],'顶部英文原名的字体：display 粗无衬线，serif 衬线（像封面 logo）。只在用模板时生效'),
+  enumF('obi.font.artist','obiFontArtist',Object.keys(OBI_FONTS),'艺人片假名的字风，按封面原 logo 选：gothic-heavy 极粗黑体，mincho-heavy 粗明朝，brush 毛笔，marker 马克笔手写，outline 空心描边，rounded 粗圆体。只在用模板时生效'),
+  enumF('obi.font.headline','obiFontHeadline',Object.keys(OBI_TEXT_FACES),'标语字体：mincho 明朝，gothic 黑体。只在用模板时生效'),
+  enumF('obi.font.body','obiFontBody',Object.keys(OBI_TEXT_FACES),'文案、曲目、附注字体：gothic 黑体，mincho 明朝。只在用模板时生效'),
+  enumF('obi.palette','obiPalette',['white','black','cover'],'Obi 配色：white 米白底深色字，black 黑底浅色字，cover 取封面面积最大的颜色做底。艺人名自动取封面里最鲜明、且和底色拉得开的颜色。obi.color 写了的颜色优先。只在用模板时生效'),
   boolF('wrap.on','wrapOn','是否套塑封膜'),
   numF('wrap.wrinkle','wrinkle',0,200,.01,'塑封褶皱强度（%），100 为默认'),
   numF('wrap.gloss','gloss',0,200,.01,'塑封反光强度（%），100 为默认'),
@@ -2874,7 +3145,7 @@ function slotGuideAll(){
     {slot:'spine',label:'书脊',px:[64,4096],mm:[depth,W],visible:`整条可见，但只有 ${depth} mm 宽`,covered:state.obiOn?['Obi 书脊段盖住整条书脊']:[],recommend:'typeset',used:true,notes:'取封面主色做底，文字竖排从上往下读；横图会被自动转 90°'},
     square('innerLeft','双开内页左',W,'composite',{used:isGate(),notes:'可生成 2:1 跨页后从中间切开；中线是折痕，避开人脸和主体'}),
     square('innerRight','双开内页右',W,'composite',{used:isGate(),notes:'右页适合留给歌词排版'}),
-    {slot:'obi',label:'Obi 展开图',px:[obiPx,2048],mm:[Math.round(total*10*10)/10,W],visible:`从左到右：背面 ${obiMm} mm | 书脊 ${mm(obiLayout().s)} mm | 正面 ${obiMm} mm`,covered:[],recommend:'typeset',used:state.obiOn,notes:'文字为主，不建议生图'},
+    {slot:'obi',label:'Obi 展开图',px:[obiPx,2048],mm:[Math.round(total*10*10)/10,W],visible:`从左到右：背面 ${obiMm} mm | 书脊 ${mm(obiLayout().s)} mm | 正面 ${obiMm} mm`,covered:[],recommend:'typeset',used:state.obiOn&&!obiTpl(),notes:obiTpl()?`正在用模板 ${state.obiTemplate}，文字写在 obi.text，不需要贴图`:'文字为主，不建议生图；日式 Obi 可以直接用 obi.template 排版'},
     {...square('sleeve','内袋印刷',mm(SLV.s),'generated'),visible:`中心 Ø${mm(SLV.hole*2)} mm 圆孔被挖空，抽出时只露出一部分`,used:state.sleeveOn,notes:'低对比底纹即可，一般不放文字'},
     ...['A','B','C','D'].map(k=>({slot:'label'+k,label:`${k} 面标签`,px:[1024,1024],mm:[lab,lab],visible:`只显示方图的内切圆（Ø${lab} mm）；正中 Ø${hole} mm 是中孔${hole>10?'，这一圈的图会被挖掉':''}`,covered:[],recommend:'composite',used:k<'C'||state.lpCount===2,notes:'底图可生成俯视平面圆形纹理，标题、面号、转速用排版'})),
     square('insertFront','插页正面',mm(INS.s),'composite',{used:state.insertOn,notes:'歌词、制作名单用排版'}),
@@ -2899,6 +3170,8 @@ function specFromState(){
     else if(!maskById(state['pattern'+sx]))delete d.pattern;
     else{const m=maskById(state['pattern'+sx]);if(m.palette.mode!=='accent'||m.fill)delete d.pattern.transparency;if(m.fill&&m.fill.type!=='none')delete d.transparency}}
   {const t=stickerTpl();if(t){delete s.sticker.shape;s.sticker.lines=tplLines(t,state.stickerLines)}else delete s.sticker.color}
+  if(obiTpl()){s.obi.text=structuredClone(state.obiText);const u=Object.entries(OBI_COLOR_KEYS).filter(([,k])=>state.obiColors[k]);if(u.length)s.obi.color=Object.fromEntries(u.map(([key,k])=>[key,state.obiColors[k]]))}
+  else{delete s.obi.font;delete s.obi.palette;delete s.obi.layout}
   s.camera={view:state.view,zoom:state.camZoom,azimuth:state.camAz,elevation:state.camEl,panX:state.camPanX,panY:state.camPanY};
   s.output={background:state.bg==='transparent'?'transparent':state.bgColor,width:state.outW,height:state.outH};
   s.animation={preset:state.animPreset,duration:state.animDuration,direction:state.animDir,aspect:state.animAspect};
@@ -2916,6 +3189,21 @@ function buildSchema(){
     const s=f.type==='enum'?{enum:f.values}:f.type==='number'?{type:f.integer?'integer':'number',minimum:f.min,maximum:f.max}:f.type==='boolean'?{type:'boolean'}:f.type==='color'?{type:'string',pattern:'^#[0-9a-fA-F]{6}$'}:{type:'string',maxLength:f.maxLength};
     Object.assign(s,{description:f.desc,default:toSpecValue(f,DEFAULT_STATE[f.key])});parent(f.path).properties[f.path.split('.').at(-1)]=s}
   parent('sticker.lines').properties.lines={type:'array',maxItems:3,items:{type:'string',maxLength:40},description:'模板从上到下每一行的文字。不写的行用模板默认文字（方括号是占位，要换成实际内容），写空字符串去掉这一行。只在用模板时生效'};
+  {const o=parent('obi.text');const str=(n,d)=>({type:'string',maxLength:n,description:d}),list=(k,d)=>({type:'array',maxItems:OBI_TEXT_LISTS[k][0],items:{type:'string',maxLength:OBI_TEXT_LISTS[k][1]},description:d});
+    o.properties.text={type:'object',additionalProperties:false,description:'Obi 模板的文字，全部由用户提供，不写的项不显示。竖排规则自动处理：长音和括号转 90°，小写假名和句读靠右上，两位以内数字横排进一格，三个以内大写字母直立，其他拉丁文侧排',properties:{
+      artist:str(30,'艺人名片假名，词间用「・」，竖排大字。必填，不写时显示占位并给出警告'),
+      title:str(40,'标题，片假名或日文意译，接在艺人名下方，字号约为艺人名的 55%'),
+      headline:str(40,'标语（キャッチコピー），竖排一列，在最右'),
+      copy:list('copy','介绍文案，每项竖排一列，从右往左排在标语左边'),
+      latin:{type:'object',additionalProperties:false,description:'顶部英文原名',properties:{artist:str(40,'英文艺人名'),title:str(60,'英文标题')}},
+      edition:str(40,'版本说明，如 日本特別仕様限定盤。没写 latin 时放顶部，否则放底部第一行'),
+      tracks:list('tracks','曲目，底部横排，用 ● 分隔并自动换行'),
+      badge:str(30,'规格框（反白），如 クリア・グリーン・ヴァイナル'),
+      notes:list('notes','底部附注，每项一行，如 DLコード封入、解説：名前'),
+      catalog:str(24,'编号，放在底部最下面和书脊下端')}};
+    o.properties.color={type:'object',additionalProperties:false,description:'覆盖 obi.palette 推算的颜色（#rrggbb）',properties:{
+      bg:{type:'string',pattern:'^#[0-9a-fA-F]{6}$',description:'底色'},artist:{type:'string',pattern:'^#[0-9a-fA-F]{6}$',description:'艺人名和标题的颜色；规格框没写 accent 时也用它'},
+      text:{type:'string',pattern:'^#[0-9a-fA-F]{6}$',description:'标语、文案、底部小字、分隔线的颜色'},accent:{type:'string',pattern:'^#[0-9a-fA-F]{6}$',description:'规格框底色'}}}}
   parent('number.fontFile').properties.fontFile={type:'string',description:'自定义字体文件（TTF/OTF/WOFF/WOFF2）。CLI 中写相对 spec 文件的路径；提供后 number.font 默认变为 custom'};
   root.properties.images={type:'object',additionalProperties:false,description:'各部件贴图。CLI 中写相对 spec 文件的本地路径或 http(s) 地址；页面 API 接受 data URL 或 URL。未提供的部件使用示例图',
     properties:Object.fromEntries(Object.entries(IMAGE_SLOTS).map(([k,d])=>[k,{type:'string',description:d}]))};
@@ -2948,7 +3236,8 @@ function buildSchema(){
     size:{type:'integer',minimum:240,maximum:2160,description:'短边像素。不写时 MP4 为 1080（16:9 即 1920 × 1080），GIF 为 600'}}};
   return root}
 
-const SPEC_EXTRA=['version','meta','number.fontFile','output.background','output.width','output.height','camera.view','camera.zoom','camera.azimuth','camera.elevation','camera.panX','camera.panY',...['preset','duration','fps','direction','angle','aspect','size'].map(k=>'animation.'+k),...Object.keys(IMAGE_SLOTS).map(k=>'images.'+k),'sticker.lines'];
+const SPEC_EXTRA=['version','meta','number.fontFile','output.background','output.width','output.height','camera.view','camera.zoom','camera.azimuth','camera.elevation','camera.panX','camera.panY',...['preset','duration','fps','direction','angle','aspect','size'].map(k=>'animation.'+k),...Object.keys(IMAGE_SLOTS).map(k=>'images.'+k),'sticker.lines',
+  ...Object.keys(OBI_TEXT_LIMITS).map(k=>'obi.text.'+k),...Object.keys(OBI_TEXT_LISTS).map(k=>'obi.text.'+k),...Object.keys(OBI_COLOR_KEYS).map(k=>'obi.color.'+k)];
 async function applySpec(spec){
   if(!spec||typeof spec!=='object'||Array.isArray(spec))throw new Error('spec 必须是 JSON 对象');
   // Legacy "clear" was colour vinyl at a fixed 62% opacity; keep old specs rendering the same.
@@ -2994,6 +3283,27 @@ async function applySpec(spec){
     if(t&&has('sticker.shape'))warnings.push(`sticker.template=${t.id} 的形状由模板决定，sticker.shape 已忽略`);
     if(t&&has('images.sticker'))warnings.push(`用了 sticker.template=${t.id}，images.sticker 不会显示`);
     if(!t&&(has('sticker.lines')||has('sticker.color')))warnings.push('sticker.lines 和 sticker.color 只在 sticker.template 不为 none 时生效')}
+  // Obi template: its own width unless the spec gives one; text and colours replace what was there.
+  if(has('obi.template')&&obiTpl()){if(!has('obi.width'))state.obiWidth=OBI_TPL_WIDTH;
+    for(const[key,path]of Object.entries(OBI_LAYOUT_FIELDS))if(!has(path))state[key]=OBI_PRESETS[state.obiTemplate][key]}
+  if(has('obi.text')){const t={},src=getPath(spec,'obi.text');
+    for(const[key,max]of Object.entries(OBI_TEXT_LIMITS)){const v=getPath(src,key);if(v===undefined)continue;
+      if(typeof v!=='string'){warnings.push(`obi.text.${key} 需要字符串，已忽略`);continue}
+      if(v.length>max)warnings.push(`obi.text.${key} 超过 ${max} 字，已截断`);setPath(t,key,v.slice(0,max))}
+    for(const[key,[n,max]]of Object.entries(OBI_TEXT_LISTS)){const v=src?.[key];if(v===undefined)continue;
+      if(!Array.isArray(v)||v.some(x=>typeof x!=='string')){warnings.push(`obi.text.${key} 需要字符串数组，已忽略`);continue}
+      if(v.length>n)warnings.push(`obi.text.${key} 最多 ${n} 项，多出的已忽略`);
+      v.slice(0,n).forEach((x,i)=>{if(x.length>max)warnings.push(`obi.text.${key}[${i}] 超过 ${max} 字，已截断`)});
+      t[key]=v.slice(0,n).map(x=>x.slice(0,max)).filter(Boolean)}
+    state.obiText=t}
+  if(has('obi.color')){const u={};for(const[key,k]of Object.entries(OBI_COLOR_KEYS)){const v=getPath(spec,'obi.color.'+key);if(v===undefined)continue;
+    if(typeof v!=='string'||!/^#[0-9a-f]{6}$/i.test(v)){warnings.push(`obi.color.${key} 需要 #rrggbb 格式，已忽略`);continue}u[k]=v.toLowerCase()}
+    state.obiColors=u}
+  if(obiTpl()){
+    if(!state.obiText.artist)warnings.push(`obi.text.artist 没写，Obi 上显示占位「${OBI_ARTIST_PLACEHOLDER}」`);
+    if(has('images.obi'))warnings.push(`用了 obi.template=${state.obiTemplate}，images.obi 不会显示`);
+    if(state.numOn&&state.numPlace==='obi')warnings.push('number.place=obi 会压在 Obi 模板的底部小字上；建议改放 back / front，或用 number.y 移到空白处')}
+  else if(['obi.text','obi.color','obi.font','obi.palette','obi.layout'].some(has))warnings.push('obi.text、obi.color、obi.font、obi.palette、obi.layout 只在 obi.template 不为 none 时生效');
   // A disc whose spec gives a colour keeps it when the panel later switches black -> colour.
   for(const i of[1,2])colorSet[i-1]=['color','pattern.color','pattern.color2','pattern.fromCover'].some(k=>has(`records.disc${i}.${k}`));
   // Older specs set disc 2's vinyl without the switch: writing its style fields means "set separately".
@@ -3048,7 +3358,11 @@ async function applySpec(spec){
     const unused=[has(`${pre}.pattern.id`)&&getPath(spec,`${pre}.pattern.id`)!=='none'&&`${pre}.pattern`,has(`${pre}.transparency`)&&`${pre}.transparency`].filter(Boolean);
     if(unused.length)warnings.push(`${pre}.vinyl=black 是纯黑胶，${unused.join('、')} 无效；要用纹路或透明度请设 vinyl=color`)}
   if(state.numFont==='custom'&&!userFontFace){warnings.push('number.font=custom 但没有可用的 number.fontFile，已改用 auto');state.numFont='auto'}
+  await obiFontsReady();
   refreshAll();
+  if(obiTpl()&&state.obiOn){warnings.push(...obiWarn);const p=obiPalette();
+    if(contrastRatio(p.ink,p.bg)<4.5)warnings.push(`Obi 文字色 ${p.ink} 和底色 ${p.bg} 的亮度对比只有 ${contrastRatio(p.ink,p.bg).toFixed(1)}:1（建议至少 4.5:1），小字会看不清`);
+    if(contrastRatio(p.artist,p.bg)<3)warnings.push(`Obi 艺人名颜色 ${p.artist} 和底色 ${p.bg} 的亮度对比只有 ${contrastRatio(p.artist,p.bg).toFixed(1)}:1（建议至少 3:1）`)}
   try{await vinylReady}catch(e){warnings.push(`彩胶纹路蒙版读取失败：${e.message}，已按纯色渲染`)}
   await document.fonts?.load(numFontCss(200),numberText()).catch(()=>{});numTexture();
   return{warnings}}
@@ -3393,7 +3707,7 @@ new ResizeObserver(resize).observe(stage);
 function redrawSamples(){
   const redo={front:sampleFront,back:sampleBack,spine:sampleSpine,labelA:()=>sampleLabel('A'),labelB:()=>sampleLabel('B'),labelC:()=>sampleLabel('C'),labelD:()=>sampleLabel('D'),innerLeft:sampleInnerLeft,innerRight:sampleInnerRight,insertFront:()=>sampleInsert('front'),insertBack:()=>sampleInsert('back')};
   for(const[slot,fn]of Object.entries(redo)){const el=document.querySelector(`[data-slot="${slot}"]`);if(el.classList.contains('filled'))continue;setTex(slot,colorTex(fn()),...SLOTS[slot].mats());thumb(slot,tex[slot].image.toDataURL('image/jpeg',.6))}
-  if(!userObi.img)obiTexture();
+  if(!userObi.img||obiTpl())obiTexture();
   numTexture();
   if(!userSticker.img||stickerTpl())stickerTexture();
   if(!userSticker.img)thumb('sticker',sampleSticker(state.stickerShape).toDataURL('image/jpeg',.6));
