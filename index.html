@@ -42,6 +42,20 @@ button,input,select{font:inherit;color:inherit}
 .brand h1{margin:0;white-space:nowrap;font-family:var(--font-display);font-stretch:78%;font-weight:800;font-size:24px;letter-spacing:.01em;line-height:1}
 .spec{font-family:var(--font-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .views{display:flex;gap:4px}
+/* Header: the views sit beside the brand as one segmented control; links stay quiet; New and Export close the row. */
+.bar .views{gap:8px;margin-right:auto}
+:root:not([data-layout="phone"]) .brand{margin-right:12px}
+.view-seg{display:inline-flex;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.view-seg .chip{border:0;background:none;padding:3px 12px}
+.view-seg .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.bar-links,.bar-actions{display:flex;align-items:center}
+.bar-links{gap:2px}
+.bar-actions{gap:8px}
+.bar-sep{width:1px;height:20px;background:var(--line)}
+.chip.ghost{border-color:transparent;background:none;color:var(--muted)}
+.chip.ghost:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+/* The size line goes first on narrow desktops so the row stays on one line. */
+@media (max-width:1180px){.brand .spec{display:none}}
 /* Two copies of the view buttons, header and stage; the head script's data-layout picks one before first paint. */
 .stage .views,:root[data-layout="phone"] .bar .views{display:none}
 :root[data-layout="phone"] .stage .views{display:flex}
@@ -81,8 +95,8 @@ button,input,select{font:inherit;color:inherit}
 .play[aria-pressed="true"] .i-pause{display:block}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13px}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.ex-link{text-decoration:none;color:var(--ink)}
-.gh{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;color:var(--ink)}
+.ex-link{text-decoration:none}
+.gh{display:inline-grid;place-items:center;width:30px;height:30px;padding:0}
 .gh svg{width:16px;height:16px;fill:currentColor}
 .primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer}
 .primary:disabled{opacity:.6;cursor:progress}
@@ -302,7 +316,7 @@ input[type="color"]{width:34px;height:26px;padding:0;border:1px solid var(--line
   .app{height:100vh;height:100dvh;padding-block:8px calc(8px + env(safe-area-inset-bottom,0px));gap:8px}
   .bar{flex-wrap:nowrap;gap:8px}
   .brand h1{font-size:20px}
-  .brand .spec,.ex-link{display:none}
+  .brand .spec,.ex-link,.bar-sep{display:none}
   .bar .primary{padding:6px 12px}
   #export-btn{padding:6px 10px}
   #export-btn span{display:none}
@@ -342,18 +356,21 @@ input[type="color"]{width:34px;height:26px;padding:0;border:1px solid var(--line
 <div class="app">
   <header class="bar">
     <div class="brand"><h1>Record Mockup</h1><span class="spec" id="brand-spec">12″ LP · 封套 314 × 314 mm · 唱片 Ø302 mm</span></div>
-    <div class="views" role="group" aria-label="视角">
-      <button class="chip" data-view="quarter" aria-pressed="true">斜侧</button>
-      <button class="chip" data-view="front" aria-pressed="false">正面</button>
-      <button class="chip" data-view="side" aria-pressed="false">侧面</button>
+    <div class="views">
+      <span class="view-seg" role="group" aria-label="视角"><button class="chip" data-view="quarter" aria-pressed="true">斜侧</button><button class="chip" data-view="front" aria-pressed="false">正面</button><button class="chip" data-view="side" aria-pressed="false">侧面</button></span>
       <span class="play-split"><button class="chip play" data-play aria-pressed="false"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg></button><button class="chip play-more" data-play-menu aria-haspopup="menu" aria-expanded="false" aria-label="选择动画" title="选择动画"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5h6L5 7z"/></svg></button></span>
       <button class="chip" data-play-reset hidden>复位</button>
     </div>
-    <a class="chip ex-link" href="examples/" title="用 Record Mockup 做的样图">案例</a>
-    <a class="chip gh" href="https://github.com/oceanjustinlin/record-mockup" target="_blank" rel="noopener" title="源码、命令行和 Agent 用法" aria-label="源码、命令行和 Agent 用法（GitHub）"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
-    <button class="chip" id="new-btn" title="清空当前场景，从默认开始">新建</button>
-    <button class="chip" id="lang-btn" lang="en" aria-label="Switch language">EN</button>
-    <button class="primary" id="export-btn" data-export-png aria-label="导出 PNG"><svg class="i-export" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v8M4.5 6.5 8 10l3.5-3.5M2.5 11v3h11v-3"/></svg><span>导出 PNG</span></button>
+    <div class="bar-links">
+      <a class="chip ghost ex-link" href="examples/" title="用 Record Mockup 做的样图">案例</a>
+      <a class="chip ghost gh" href="https://github.com/oceanjustinlin/record-mockup" target="_blank" rel="noopener" title="源码、命令行和 Agent 用法" aria-label="源码、命令行和 Agent 用法（GitHub）"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <button class="chip ghost" id="lang-btn" lang="en" aria-label="Switch language">EN</button>
+    </div>
+    <span class="bar-sep" aria-hidden="true"></span>
+    <div class="bar-actions">
+      <button class="chip" id="new-btn" title="清空当前场景，从默认开始">新建</button>
+      <button class="primary" id="export-btn" data-export-png aria-label="导出 PNG"><svg class="i-export" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v8M4.5 6.5 8 10l3.5-3.5M2.5 11v3h11v-3"/></svg><span>导出 PNG</span></button>
+    </div>
   </header>
 
   <div class="work">
